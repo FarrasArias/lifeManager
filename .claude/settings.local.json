@@ -2,7 +2,29 @@
   "permissions": {
     "allow": [
       "Bash(npm install *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Skill(artifact-design)",
+      "Skill(artifact-design:*)",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "mcp__claude-in-chrome__navigate",
+      "mcp__claude-in-chrome__javascript_tool",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173/lifeManager/)",
+      "mcp__claude-in-chrome__computer",
+      "mcp__claude-in-chrome__find",
+      "mcp__claude-in-chrome__form_input",
+      "WebFetch(domain:firestore.googleapis.com)",
+      "WebSearch",
+      "Bash(git add *)",
+      "Bash(git commit -m 'Overhaul gym tracker: new exercises, open reps, manual flag, notes *)",
+      "Bash(git push *)",
+      "Bash(git commit -m 'Overhaul physio tracker: must-dos + 3 open notes sections *)",
+      "Bash(git commit -m 'Add weekly rotation diagram, daily checklist, move warm-up to gym top *)",
+      "Bash(git commit -m 'Spread gym days: Push-Legs / rest / Pull / rest / Hybrid *)",
+      "WebFetch(domain:www.amazon.com)",
+      "Bash(git commit -m 'Add supplement tracker with daily checklist and medical rationale *)",
+      "mcp__visualize__read_me",
+      "mcp__visualize__show_widget",
+      "Bash(npx vite *)"
     ]
   }
 }

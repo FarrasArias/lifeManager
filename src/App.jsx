@@ -14,6 +14,7 @@ import GrocerySection from './sections/GrocerySection';
 import { IntervalTimer, ScheduleTimer } from './sections/Timers';
 import PhysioTracker from './sections/PhysioTracker';
 import SupplementTracker from './sections/SupplementTracker';
+import ScheduleTracker from './sections/ScheduleTracker';
 
 // ─── Login ────────────────────────────────────────────────────────────────────
 
@@ -273,6 +274,7 @@ export default function App() {
         {active === 'grocery'   && <GrocerySection />}
         {active === 'physio'    && <PhysioTracker />}
         {active === 'supps'     && <SupplementTracker />}
+        {active === 'dsched'   && <ScheduleTracker />}
 
         {/* Timers always mounted so they keep running across all sections */}
         <div style={{ display: active === 'interval' ? 'block' : 'none' }}>

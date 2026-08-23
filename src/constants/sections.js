@@ -9,8 +9,9 @@ export const SECTIONS = [
   { id: 'grocery',   title: 'Grocery List',    icon: '◫', color: '#ffa756' },
   { id: 'physio',    title: 'Physio Tracker',  icon: '✛', color: '#ff8c6b' },
   { id: 'supps',    title: 'Supplements',     icon: '💊', color: '#a78bfa' },
+  { id: 'dsched',    title: 'Daily Schedule',   icon: '◶', color: '#77c0ff' },
   { id: 'interval',  title: 'Interval Timer',  icon: '◷', color: '#4df0e0' },
-  { id: 'schedule',  title: 'Daily Schedule',  icon: '◶', color: '#77c0ff' },
+  { id: 'schedule',  title: 'Schedule Timer',  icon: '◶', color: '#77c0ff' },
 ];
 
 export const NAV_GROUPS = [
@@ -31,6 +32,7 @@ export const NAV_GROUPS = [
       { id: 'gym',     title: 'Gym Tracker'    },
       { id: 'physio',  title: 'Physio Tracker' },
       { id: 'supps',   title: 'Supplements'    },
+      { id: 'dsched',  title: 'Daily Schedule' },
       { id: 'grocery', title: 'Grocery List'   },
     ],
   },
@@ -53,7 +55,7 @@ export const NAV_GROUPS = [
     color: '#56fcd8',
     sections: [
       { id: 'interval', title: 'Interval Timer' },
-      { id: 'schedule', title: 'Daily Schedule' },
+      { id: 'schedule', title: 'Schedule Timer' },
     ],
   },
 ];
