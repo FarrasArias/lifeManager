@@ -3,15 +3,12 @@ import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 import { useAuth } from './contexts/AuthContext';
 import { NAV_GROUPS, FONT, MONO } from './constants/sections';
+import { C } from './constants/colors';
 import Overview from './sections/Overview';
-import PainTracker from './sections/PainTracker';
 import Ailments from './sections/Ailments';
 import GymTracker from './sections/GymTracker';
-import DietSection from './sections/DietSection';
-import SleepSection from './sections/SleepSection';
-import DailySection from './sections/DailySection';
+import PainTracker from './sections/PainTracker';
 import GrocerySection from './sections/GrocerySection';
-import { IntervalTimer, ScheduleTimer } from './sections/Timers';
 import PhysioTracker from './sections/PhysioTracker';
 import SupplementTracker from './sections/SupplementTracker';
 import ScheduleTracker from './sections/ScheduleTracker';
@@ -48,19 +45,19 @@ function Login() {
 
   return (
     <div style={{
-      fontFamily: FONT, background: '#0a0d16', minHeight: '100vh',
+      fontFamily: FONT, background: C.pageBg, minHeight: '100vh',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       <div style={{
-        background: '#0f1320', border: '1px solid #1e2640', borderRadius: 4,
+        background: C.cardBg, border: `1px solid ${C.cardBorder}`, borderRadius: 8,
         padding: '48px 40px', width: '100%', maxWidth: 360,
         animation: shake ? 'shake 0.4s ease' : 'none',
-        boxShadow: '0 0 40px rgba(86,214,252,0.06)',
+        boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
       }}>
-        <div style={{ fontSize: 24, color: '#dde8ff', marginBottom: 8, fontWeight: 400, letterSpacing: '0.06em' }}>
+        <div style={{ fontSize: 24, color: C.textPrimary, marginBottom: 8, fontWeight: 400, letterSpacing: '0.06em' }}>
           Life Manager
         </div>
-        <div style={{ fontSize: 13, color: '#3a4a6a', marginBottom: 32, letterSpacing: '0.03em' }}>
+        <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 32, letterSpacing: '0.03em' }}>
           Body · Mind · Recovery
         </div>
         <input
@@ -69,10 +66,10 @@ function Login() {
           onKeyDown={e => e.key === 'Enter' && attempt()}
           placeholder="Email"
           style={{
-            width: '100%', background: '#0a0d16',
-            border: error ? '1px solid #c94c4c' : '1px solid #1e2640',
-            color: '#dde8ff', padding: '12px 16px', fontSize: 15, fontFamily: MONO,
-            borderRadius: 2, outline: 'none', boxSizing: 'border-box', marginBottom: 10,
+            width: '100%', background: C.inputBg,
+            border: error ? `1px solid ${C.danger}` : `1px solid ${C.inputBorder}`,
+            color: C.textPrimary, padding: '12px 16px', fontSize: 15, fontFamily: MONO,
+            borderRadius: 4, outline: 'none', boxSizing: 'border-box', marginBottom: 10,
           }}
         />
         <input
@@ -81,14 +78,14 @@ function Login() {
           onKeyDown={e => e.key === 'Enter' && attempt()}
           placeholder="Password"
           style={{
-            width: '100%', background: '#0a0d16',
-            border: error ? '1px solid #c94c4c' : '1px solid #1e2640',
-            color: '#dde8ff', padding: '12px 16px', fontSize: 15, fontFamily: MONO,
-            borderRadius: 2, outline: 'none', boxSizing: 'border-box', marginBottom: 12,
+            width: '100%', background: C.inputBg,
+            border: error ? `1px solid ${C.danger}` : `1px solid ${C.inputBorder}`,
+            color: C.textPrimary, padding: '12px 16px', fontSize: 15, fontFamily: MONO,
+            borderRadius: 4, outline: 'none', boxSizing: 'border-box', marginBottom: 12,
           }}
         />
         {error && (
-          <div style={{ fontSize: 12, color: '#c94c4c', marginBottom: 12, fontFamily: MONO }}>
+          <div style={{ fontSize: 12, color: C.danger, marginBottom: 12, fontFamily: MONO }}>
             {error}
           </div>
         )}
@@ -96,10 +93,10 @@ function Login() {
           onClick={attempt} disabled={loading}
           style={{
             width: '100%',
-            background: loading ? '#1e2640' : 'linear-gradient(90deg, #56d6fc, #8877fc)',
-            color: loading ? '#6a7a9c' : '#0a0d16',
+            background: loading ? C.inputBorder : '#2563eb',
+            color: loading ? C.textMuted : '#ffffff',
             border: 'none', padding: '12px 0', fontSize: 14,
-            fontFamily: FONT, fontWeight: 700, borderRadius: 2,
+            fontFamily: FONT, fontWeight: 700, borderRadius: 4,
             cursor: loading ? 'default' : 'pointer', letterSpacing: '0.05em',
           }}
         >{loading ? 'Signing in…' : 'Enter'}</button>
@@ -118,9 +115,9 @@ function Login() {
 function Spinner() {
   return (
     <div style={{
-      fontFamily: FONT, background: '#0a0d16', minHeight: '100vh',
+      fontFamily: FONT, background: C.pageBg, minHeight: '100vh',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: '#1e2640', fontSize: 13, letterSpacing: '0.08em',
+      color: C.textMuted, fontSize: 13, letterSpacing: '0.08em',
     }}>◌</div>
   );
 }
@@ -167,7 +164,7 @@ function GroupNav({ active, setActive }) {
                 background: isGroupActive ? g.color + '14' : 'none',
                 border: 'none',
                 borderBottom: isGroupActive ? `2px solid ${g.color}` : '2px solid transparent',
-                color: isGroupActive ? g.color : '#3a4a6a',
+                color: isGroupActive ? g.color : C.textMuted,
                 padding: '13px 16px 11px', fontSize: 12, fontFamily: FONT,
                 cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.2s',
                 letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: 5,
@@ -188,10 +185,10 @@ function GroupNav({ active, setActive }) {
                   top: dropdown.top,
                   left: dropdown.left,
                   zIndex: 9999,
-                  background: '#0f1320',
-                  border: '1px solid #1e2640',
-                  borderRadius: 3, minWidth: 180,
-                  boxShadow: `0 8px 32px rgba(0,0,0,0.7), 0 0 0 1px ${g.color}22`,
+                  background: C.cardBg,
+                  border: `1px solid ${C.cardBorder}`,
+                  borderRadius: 6, minWidth: 180,
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
                 }}
               >
                 {g.sections.map(s => (
@@ -203,11 +200,11 @@ function GroupNav({ active, setActive }) {
                       background: active === s.id ? g.color + '14' : 'none',
                       border: 'none',
                       borderLeft: active === s.id ? `2px solid ${g.color}` : '2px solid transparent',
-                      color: active === s.id ? g.color : '#6a7a9c',
+                      color: active === s.id ? g.color : C.textSecondary,
                       padding: '11px 16px', fontSize: 13, fontFamily: FONT,
                       cursor: 'pointer', letterSpacing: '0.02em',
                     }}
-                    onMouseEnter={e => { if (active !== s.id) e.currentTarget.style.background = '#141828'; }}
+                    onMouseEnter={e => { if (active !== s.id) e.currentTarget.style.background = C.hoverBg; }}
                     onMouseLeave={e => { if (active !== s.id) e.currentTarget.style.background = 'none'; }}
                   >
                     {s.title}
@@ -232,31 +229,31 @@ export default function App() {
   if (!user) return <Login />;
 
   return (
-    <div style={{ fontFamily: FONT, background: '#0a0d16', color: '#dde8ff', minHeight: '100vh', lineHeight: 1.65 }}>
+    <div style={{ fontFamily: FONT, background: C.pageBg, color: C.textPrimary, minHeight: '100vh', lineHeight: 1.65 }}>
       {/* Header */}
       <div style={{
-        background: 'linear-gradient(135deg, #0f1320 0%, #0a0d16 100%)',
-        borderBottom: '1px solid #1e2640', padding: '24px 24px 16px',
+        background: C.cardBg,
+        borderBottom: `1px solid ${C.cardBorder}`, padding: '24px 24px 16px',
       }}>
         <div style={{ maxWidth: 960, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <div>
-            <h1 style={{ fontSize: 24, fontWeight: 400, letterSpacing: '0.08em', margin: 0, color: '#dde8ff', textTransform: 'uppercase' }}>
+            <h1 style={{ fontSize: 24, fontWeight: 400, letterSpacing: '0.08em', margin: 0, color: C.textPrimary, textTransform: 'uppercase' }}>
               Holistic Life Manager
             </h1>
-            <p style={{ fontSize: 13, color: '#3a4a6a', margin: '5px 0 0', letterSpacing: '0.04em' }}>
+            <p style={{ fontSize: 13, color: C.textMuted, margin: '5px 0 0', letterSpacing: '0.04em' }}>
               Body · Mind · Recovery — An integrated approach
             </p>
           </div>
           <button
             onClick={() => signOut(auth)}
-            style={{ background: 'none', border: 'none', color: '#222840', fontSize: 12, fontFamily: MONO, cursor: 'pointer', padding: 0 }}
+            style={{ background: 'none', border: 'none', color: C.textMuted, fontSize: 12, fontFamily: MONO, cursor: 'pointer', padding: 0 }}
             title="Sign out"
           >◼ lock</button>
         </div>
       </div>
 
       {/* Nav */}
-      <div style={{ background: '#080b14', borderBottom: '1px solid #1e2640', padding: '0 24px', overflowX: 'auto', position: 'relative', zIndex: 100 }}>
+      <div style={{ background: C.cardBg, borderBottom: `1px solid ${C.cardBorder}`, padding: '0 24px', overflowX: 'auto', position: 'relative', zIndex: 100 }}>
         <div style={{ maxWidth: 960, margin: '0 auto' }}>
           <GroupNav active={active} setActive={setActive} />
         </div>
@@ -268,21 +265,10 @@ export default function App() {
         {active === 'pain'      && <PainTracker />}
         {active === 'ailments'  && <Ailments />}
         {active === 'gym'       && <GymTracker />}
-        {active === 'diet'      && <DietSection />}
-        {active === 'sleep'     && <SleepSection />}
-        {active === 'daily'     && <DailySection />}
         {active === 'grocery'   && <GrocerySection />}
         {active === 'physio'    && <PhysioTracker />}
         {active === 'supps'     && <SupplementTracker />}
-        {active === 'dsched'   && <ScheduleTracker />}
-
-        {/* Timers always mounted so they keep running across all sections */}
-        <div style={{ display: active === 'interval' ? 'block' : 'none' }}>
-          <IntervalTimer />
-        </div>
-        <div style={{ display: active === 'schedule' ? 'block' : 'none' }}>
-          <ScheduleTimer />
-        </div>
+        {active === 'dsched'    && <ScheduleTracker />}
       </div>
     </div>
   );

@@ -1,17 +1,12 @@
 export const SECTIONS = [
-  { id: 'overview',  title: 'Overview',        icon: '◉', color: '#c8d8ff' },
-  { id: 'pain',      title: 'Daily Tracker',   icon: '◑', color: '#ff6eb4' },
-  { id: 'ailments',  title: 'Ailments',        icon: '✦', color: '#56fcd8' },
-  { id: 'gym',       title: 'Gym Tracker',     icon: '⬡', color: '#56d6fc' },
-  { id: 'diet',      title: 'Diet & Nutrition',icon: '◈', color: '#8877fc' },
-  { id: 'sleep',     title: 'Sleep Protocol',  icon: '◐', color: '#aa88ff' },
-  { id: 'daily',     title: 'Daily Routine',   icon: '◎', color: '#56fcc2' },
-  { id: 'grocery',   title: 'Grocery List',    icon: '◫', color: '#ffa756' },
-  { id: 'physio',    title: 'Physio Tracker',  icon: '✛', color: '#ff8c6b' },
-  { id: 'supps',    title: 'Supplements',     icon: '💊', color: '#a78bfa' },
-  { id: 'dsched',    title: 'Daily Schedule',   icon: '◶', color: '#77c0ff' },
-  { id: 'interval',  title: 'Interval Timer',  icon: '◷', color: '#4df0e0' },
-  { id: 'schedule',  title: 'Schedule Timer',  icon: '◶', color: '#77c0ff' },
+  { id: 'overview',  title: 'Overview',        icon: '◉', color: '#5a7a9c' },
+  { id: 'pain',      title: 'Daily Tracker',   icon: '◑', color: '#e54d87' },
+  { id: 'ailments',  title: 'Ailments',        icon: '✦', color: '#0d9488' },
+  { id: 'gym',       title: 'Gym Tracker',     icon: '⬡', color: '#2563eb' },
+  { id: 'physio',    title: 'Physio Tracker',   icon: '✛', color: '#e56b4a' },
+  { id: 'supps',     title: 'Supplements',      icon: '💊', color: '#7c3aed' },
+  { id: 'dsched',    title: 'Daily Schedule',   icon: '◶', color: '#2563eb' },
+  { id: 'grocery',   title: 'Grocery List',     icon: '◫', color: '#d97706' },
 ];
 
 export const NAV_GROUPS = [
@@ -19,14 +14,14 @@ export const NAV_GROUPS = [
     id: 'overview',
     label: 'Overview',
     icon: '◉',
-    color: '#c8d8ff',
+    color: '#5a7a9c',
     direct: 'overview',
   },
   {
     id: 'trackers',
     label: 'Trackers',
     icon: '◑',
-    color: '#ff6eb4',
+    color: '#e54d87',
     sections: [
       { id: 'pain',    title: 'Daily Tracker'  },
       { id: 'gym',     title: 'Gym Tracker'    },
@@ -37,25 +32,12 @@ export const NAV_GROUPS = [
     ],
   },
   {
-    id: 'guides',
-    label: 'Guides',
-    icon: '◈',
-    color: '#8877fc',
+    id: 'reference',
+    label: 'Reference',
+    icon: '✦',
+    color: '#0d9488',
     sections: [
-      { id: 'ailments', title: 'Ailments'        },
-      { id: 'diet',     title: 'Diet & Nutrition' },
-      { id: 'sleep',    title: 'Sleep Protocol'   },
-      { id: 'daily',    title: 'Daily Routine'    },
-    ],
-  },
-  {
-    id: 'timers',
-    label: 'Timers',
-    icon: '◷',
-    color: '#56fcd8',
-    sections: [
-      { id: 'interval', title: 'Interval Timer' },
-      { id: 'schedule', title: 'Schedule Timer' },
+      { id: 'ailments', title: 'Ailments & Conditions' },
     ],
   },
 ];

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { Card, P } from '../components/shared';
 import { MONO } from '../constants/sections';
+import { C } from '../constants/colors';
 
-const COLOR = '#ff8c6b';
+const COLOR = '#ea580c';
 
 function uid() { return Math.random().toString(36).slice(2, 8); }
 
@@ -92,11 +93,11 @@ const DAY_TITLES = {
 };
 
 const CAT_COLORS = {
-  prep:    '#56d6fc',
-  gym:     '#56d6fc',
-  cardio:  '#a78bfa',
+  prep:    '#2563eb',
+  gym:     '#2563eb',
+  cardio:  '#7c3aed',
   physio:  COLOR,
-  daily:   '#6a7a9c',
+  daily:   C.textMuted,
 };
 
 function todayKey() { return JS_DAY_TO_KEY[new Date().getDay()]; }
@@ -117,15 +118,15 @@ const SECTIONS = [
 ];
 
 const inputStyle = {
-  background: '#0a0d16', border: '1px solid #1e2640', color: '#dde8ff',
+  background: C.inputBg, border: `1px solid ${C.inputBorder}`, color: C.textPrimary,
   padding: '7px 10px', fontSize: 13, fontFamily: MONO,
-  borderRadius: 2, outline: 'none', width: '100%', boxSizing: 'border-box',
+  borderRadius: 3, outline: 'none', width: '100%', boxSizing: 'border-box',
 };
 
 function smallBtn(color) {
   return {
     background: 'none', border: `1px solid ${color}44`,
-    color, width: 26, height: 26, borderRadius: 2,
+    color, width: 26, height: 26, borderRadius: 3,
     cursor: 'pointer', fontSize: 14,
     display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   };
@@ -135,9 +136,9 @@ function smallBtn(color) {
 function RotationDiagram({ selectedDay, onSelectDay }) {
   const today = todayKey();
   const categories = [
-    { key: 'neck', label: 'Neck/Back', color: '#ff8c6b' },
-    { key: 'core', label: 'Core',      color: '#a78bfa' },
-    { key: 'legs', label: 'Legs/Glt',  color: '#56fcd8' },
+    { key: 'neck', label: 'Neck/Back', color: '#ea580c' },
+    { key: 'core', label: 'Core',      color: '#7c3aed' },
+    { key: 'legs', label: 'Legs/Glt',  color: '#16a34a' },
   ];
 
   return (
@@ -145,14 +146,14 @@ function RotationDiagram({ selectedDay, onSelectDay }) {
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontFamily: MONO }}>
         <thead>
           <tr>
-            <th style={{ padding: '6px 4px', color: '#4a5070', textAlign: 'left', fontWeight: 400 }}></th>
+            <th style={{ padding: '6px 4px', color: C.textMuted, textAlign: 'left', fontWeight: 400 }}></th>
             {DAYS_OF_WEEK.map(d => (
               <th
                 key={d.key}
                 onClick={() => onSelectDay(d.key)}
                 style={{
                   padding: '6px 2px', textAlign: 'center', cursor: 'pointer',
-                  color: d.key === selectedDay ? '#dde8ff' : d.key === today ? COLOR : '#6a7a9c',
+                  color: d.key === selectedDay ? C.textPrimary : d.key === today ? COLOR : C.textMuted,
                   fontWeight: d.key === today ? 700 : 400,
                   borderBottom: d.key === selectedDay ? `2px solid ${COLOR}` : '2px solid transparent',
                 }}
@@ -168,14 +169,14 @@ function RotationDiagram({ selectedDay, onSelectDay }) {
                 <td key={d.key} style={{ padding: '5px 2px', textAlign: 'center' }}>
                   {ROTATION[d.key][cat.key]
                     ? <span style={{ color: cat.color }}>●</span>
-                    : <span style={{ color: '#1e2640' }}>·</span>}
+                    : <span style={{ color: C.divider }}>·</span>}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      <div style={{ fontSize: 10, color: '#3a4060', fontFamily: MONO, marginTop: 8 }}>
+      <div style={{ fontSize: 10, color: C.textMuted, fontFamily: MONO, marginTop: 8 }}>
         + Nerve flossing & neurodinamia: EVERY DAY &nbsp;·&nbsp; Pausa activa: every hour when sitting
       </div>
     </div>
@@ -197,12 +198,12 @@ function DailyChecklist({ dayKey, checklist, onToggle }) {
       title={`${dayLabel} — ${DAY_TITLES[dayKey]}`}
       color={COLOR}
       action={isToday && doneCount > 0 && (
-        <span style={{ fontSize: 11, fontFamily: MONO, color: doneCount === items.length ? '#56fcd8' : '#6a7a9c' }}>
+        <span style={{ fontSize: 11, fontFamily: MONO, color: doneCount === items.length ? '#16a34a' : C.textMuted }}>
           {doneCount}/{items.length}
         </span>
       )}
     >
-      <div style={{ fontSize: 11, fontFamily: MONO, color: '#4a5070', marginBottom: 10 }}>
+      <div style={{ fontSize: 11, fontFamily: MONO, color: C.textMuted, marginBottom: 10 }}>
         ~{totalMin} min total
       </div>
       {items.map(item => {
@@ -213,38 +214,38 @@ function DailyChecklist({ dayKey, checklist, onToggle }) {
             onClick={isToday ? () => onToggle(item.id) : undefined}
             style={{
               display: 'flex', alignItems: 'center', gap: 10,
-              padding: '9px 0', borderBottom: '1px solid #141828',
+              padding: '9px 0', borderBottom: `1px solid ${C.divider}`,
               cursor: isToday ? 'pointer' : 'default',
-              opacity: done ? 0.5 : 1,
+              opacity: done ? 0.45 : 1, transition: 'opacity 0.15s',
             }}
           >
             {isToday && (
               <div style={{
-                width: 20, height: 20, borderRadius: 2, flexShrink: 0,
-                border: `1px solid ${done ? '#56fcd8' : '#1e2640'}`,
-                background: done ? '#56fcd822' : 'transparent',
+                width: 20, height: 20, borderRadius: 3, flexShrink: 0,
+                border: `1.5px solid ${done ? '#16a34a' : C.inputBorder}`,
+                background: done ? '#16a34a14' : 'transparent',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 12, color: '#56fcd8',
+                fontSize: 12, color: '#16a34a',
               }}>
                 {done ? '✓' : ''}
               </div>
             )}
             <div style={{ flex: 1 }}>
               <span style={{
-                fontSize: 13, color: '#dde8ff',
+                fontSize: 13, color: done ? C.textMuted : C.textPrimary,
                 textDecoration: done ? 'line-through' : 'none',
               }}>{item.label}</span>
             </div>
             <span style={{
               fontSize: 11, fontFamily: MONO,
-              color: CAT_COLORS[item.cat] || '#6a7a9c',
+              color: CAT_COLORS[item.cat] || C.textMuted,
               flexShrink: 0,
             }}>{item.time}</span>
           </div>
         );
       })}
       {!isToday && (
-        <div style={{ fontSize: 11, color: '#3a4060', fontFamily: MONO, marginTop: 10 }}>
+        <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 10 }}>
           Checkboxes available on the current day only
         </div>
       )}
@@ -274,8 +275,8 @@ function NoteItem({ note, onSave, onRemove }) {
           style={{ ...inputStyle, resize: 'vertical', minHeight: 40 }}
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-          <button onClick={save} style={smallBtn('#56fcd8')}>✓</button>
-          <button onClick={() => setEditing(false)} style={smallBtn('#6a7a9c')}>✕</button>
+          <button onClick={save} style={smallBtn('#16a34a')}>✓</button>
+          <button onClick={() => setEditing(false)} style={smallBtn(C.textMuted)}>✕</button>
         </div>
       </div>
     );
@@ -284,17 +285,17 @@ function NoteItem({ note, onSave, onRemove }) {
   return (
     <div style={{
       display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8,
-      padding: '8px 0', borderBottom: '1px solid #141828',
+      padding: '8px 0', borderBottom: `1px solid ${C.divider}`,
     }}>
       <div
         onClick={() => { setDraft(note.text); setEditing(true); }}
-        style={{ flex: 1, fontSize: 13, color: '#a0b0cc', cursor: 'pointer', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}
+        style={{ flex: 1, fontSize: 13, color: C.textSecondary, cursor: 'pointer', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}
       >
         {note.text}
       </div>
       <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-        <button onClick={() => { setDraft(note.text); setEditing(true); }} style={smallBtn('#56d6fc')} title="Edit">✎</button>
-        <button onClick={onRemove} style={smallBtn('#6a4040')} title="Remove">−</button>
+        <button onClick={() => { setDraft(note.text); setEditing(true); }} style={smallBtn('#2563eb')} title="Edit">✎</button>
+        <button onClick={onRemove} style={smallBtn('#dc2626')} title="Remove">−</button>
       </div>
     </div>
   );
@@ -323,7 +324,7 @@ function NotesSection({ sectionKey, icon, title, notes, onUpdate }) {
   return (
     <Card title={`${icon}  ${title}`} color={COLOR}>
       {items.length === 0 && (
-        <div style={{ fontSize: 13, color: '#3a4060', fontFamily: MONO, padding: '4px 0 8px' }}>
+        <div style={{ fontSize: 13, color: C.textMuted, fontFamily: MONO, padding: '4px 0 8px' }}>
           No notes yet — add exercises, observations, or physio instructions below.
         </div>
       )}
@@ -348,9 +349,9 @@ function NotesSection({ sectionKey, icon, title, notes, onUpdate }) {
           onClick={addNote}
           disabled={!input.trim()}
           style={{
-            background: COLOR + '22', border: `1px solid ${COLOR}55`, color: COLOR,
+            background: COLOR + '14', border: `1px solid ${COLOR}55`, color: COLOR,
             padding: '7px 14px', fontSize: 12, fontFamily: MONO,
-            borderRadius: 2, cursor: input.trim() ? 'pointer' : 'default',
+            borderRadius: 3, cursor: input.trim() ? 'pointer' : 'default',
             opacity: input.trim() ? 1 : 0.4, flexShrink: 0, alignSelf: 'flex-end',
           }}
         >+ Add</button>
@@ -398,10 +399,10 @@ export default function PhysioTracker() {
         {MUSTS.map((m, i) => (
           <div key={i} style={{
             padding: '10px 0',
-            borderBottom: i < MUSTS.length - 1 ? '1px solid #141828' : 'none',
+            borderBottom: i < MUSTS.length - 1 ? `1px solid ${C.divider}` : 'none',
           }}>
-            <div style={{ fontSize: 14, color: '#dde8ff', fontWeight: 500 }}>{m.name}</div>
-            <div style={{ fontSize: 11, color: '#6a7a9c', fontFamily: MONO, marginTop: 2 }}>{m.detail}</div>
+            <div style={{ fontSize: 14, color: C.textPrimary, fontWeight: 500 }}>{m.name}</div>
+            <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>{m.detail}</div>
           </div>
         ))}
       </Card>

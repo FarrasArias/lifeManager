@@ -1,17 +1,16 @@
 import { useCloudSync } from '../hooks/useCloudSync';
 import { Card, P } from '../components/shared';
 import { MONO } from '../constants/sections';
+import { C } from '../constants/colors';
 
-const COLOR = '#77c0ff';
+const COLOR = '#2563eb';
 
 function todayDate() { return new Date().toISOString().slice(0, 10); }
+function todayDayIndex() { return new Date().getDay(); }
 
-function todayDayIndex() { return new Date().getDay(); } // 0=Sun
-
-// 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat
-const GYM_DAYS = [1, 2, 4, 6]; // Mon, Tue, Thu, Sat
+const GYM_DAYS = [1, 2, 4, 6];
 const GYM_LABELS = { 1: 'Push', 2: 'Legs', 4: 'Pull', 6: 'Hybrid' };
-const CARDIO_DAYS = [3, 5]; // Wed, Fri
+const CARDIO_DAYS = [3, 5];
 
 function isGymDay(dayIdx) { return GYM_DAYS.includes(dayIdx); }
 function isCardioDay(dayIdx) { return CARDIO_DAYS.includes(dayIdx); }
@@ -23,75 +22,59 @@ function buildSchedule(dayIdx) {
 
   const items = [];
 
-  // Morning block
   if (gym) {
-    items.push({ id: 'wake', time: '5:45a', label: 'Wake up', detail: 'Half a banana on the way out', icon: '⏰', color: '#eda100' });
-    items.push({ id: 'gym', time: '6:00a', label: `Gym — ${gymLabel} (1.5h)`, detail: 'Pre-workout checklist → chin tucks, nerve flossing, warm-up → training', icon: '🏋️', color: '#56d6fc', highlight: true });
+    items.push({ id: 'wake', time: '5:45a', label: 'Wake up', detail: 'Half a banana on the way out', icon: '⏰', color: '#d97706' });
+    items.push({ id: 'gym', time: '6:00a', label: `Gym — ${gymLabel} (1.5h)`, detail: 'Pre-workout checklist → chin tucks, nerve flossing, warm-up → training', icon: '🏋️', color: '#2563eb', highlight: true });
   } else if (cardio) {
-    items.push({ id: 'wake', time: '7:00a', label: 'Wake up', detail: 'Cardio + recovery day', icon: '⏰', color: '#eda100' });
-    items.push({ id: 'cardio', time: '7:15a', label: 'Cardio session', detail: '30-45 min walk, bike, or light jog', icon: '🚶', color: '#56fcc2' });
+    items.push({ id: 'wake', time: '7:00a', label: 'Wake up', detail: 'Cardio + recovery day', icon: '⏰', color: '#d97706' });
+    items.push({ id: 'cardio', time: '7:15a', label: 'Cardio session', detail: '30-45 min walk, bike, or light jog', icon: '🚶', color: '#16a34a' });
   } else {
-    // Sunday rest
-    items.push({ id: 'wake', time: '7:00a', label: 'Wake up', detail: 'Rest + maintenance day', icon: '⏰', color: '#eda100' });
+    items.push({ id: 'wake', time: '7:00a', label: 'Wake up', detail: 'Rest + maintenance day', icon: '⏰', color: '#d97706' });
   }
 
-  // Breakfast
   items.push({
-    id: 'breakfast', time: '7:30a', label: 'Breakfast', icon: '🌅', color: '#eda100',
+    id: 'breakfast', time: '7:30a', label: 'Breakfast', icon: '🌅', color: '#d97706',
     detail: 'Toast + avo + walnuts · Oatmeal + strawberries + sesame · Shake (milk, berries, whey, creatine)',
     sups: 'Omega-3, Vitamin D3, K2, Creatine (in shake)',
   });
 
-  // Classes block 1
-  items.push({ id: 'class1', time: '9:00a', label: 'Classes block 1', detail: '9:00am – 12:00pm', icon: '📚', color: '#3a4a6a', passive: true });
+  items.push({ id: 'class1', time: '9:00a', label: 'Classes block 1', detail: '9:00am – 12:00pm', icon: '📚', color: C.textMuted, passive: true });
 
-  // Mid-morning snack
   items.push({
-    id: 'snack1', time: '~10:30a', label: 'Mini snack (break)', icon: '🥜', color: '#1baf7a',
+    id: 'snack1', time: '~10:30a', label: 'Mini snack (break)', icon: '🥜', color: '#16a34a',
     detail: 'Handful of almonds (~25g) from your bag',
     sups: 'ALA + B12 (empty-ish stomach)',
   });
 
-  // Lunch
   items.push({
-    id: 'lunch', time: '12:00p', label: 'Lunch', icon: '🍱', color: '#2a78d6',
+    id: 'lunch', time: '12:00p', label: 'Lunch', icon: '🍱', color: '#2563eb',
     detail: dayIdx === 0 || dayIdx === 6
       ? 'Weekend: burgers / salmon + mackerel + rice / ramen (max 1x/wk)'
       : 'Weekday: chicken rice bowl (default) or T&T sushi (1-2x/wk)',
   });
 
-  // Classes block 2
-  items.push({ id: 'class2', time: '1:00p', label: 'Classes block 2', detail: '1:00pm – 4:00pm', icon: '📚', color: '#3a4a6a', passive: true });
+  items.push({ id: 'class2', time: '1:00p', label: 'Classes block 2', detail: '1:00pm – 4:00pm', icon: '📚', color: C.textMuted, passive: true });
 
-  // Afternoon snack
   items.push({
-    id: 'snack2', time: '~4:15p', label: 'Afternoon snack (break)', icon: '🍌', color: '#1baf7a',
-    detail: gym
-      ? 'Protein bar or banana + almonds'
-      : 'Optional — banana or piece of fruit if hungry',
+    id: 'snack2', time: '~4:15p', label: 'Afternoon snack (break)', icon: '🍌', color: '#16a34a',
+    detail: gym ? 'Protein bar or banana + almonds' : 'Optional — banana or piece of fruit if hungry',
   });
 
-  // Classes block 3
-  items.push({ id: 'class3', time: '5:00p', label: 'Classes block 3', detail: '5:00pm – 8:00pm', icon: '📚', color: '#3a4a6a', passive: true });
+  items.push({ id: 'class3', time: '5:00p', label: 'Classes block 3', detail: '5:00pm – 8:00pm', icon: '📚', color: C.textMuted, passive: true });
 
-  // Dinner
   items.push({
-    id: 'dinner', time: '8:15p', label: 'Dinner', icon: '🌙', color: '#9085e9',
+    id: 'dinner', time: '8:15p', label: 'Dinner', icon: '🌙', color: '#7c3aed',
     detail: 'Plain Greek yogurt (200g) + honey + fruit · 2 boiled eggs · handful mixed nuts · grapefruit or orange'
       + (gym ? ' · Gym day: add extra whey shake or yogurt' : ''),
     sups: 'Curcumin (with food) · Magnesium + Pregabalin (before bed)',
   });
 
-  // Wind down
-  items.push({ id: 'wind', time: '9:00p', label: 'Wind down', detail: 'No screens ideally. Prep tomorrow\'s banana + lunch container.', icon: '😴', color: '#9085e9' });
-
-  // Sleep
-  items.push({ id: 'sleep', time: '9:30p', label: 'Sleep — 8.5h in bed', detail: 'Protein + magnesium working overnight → muscle repair window', icon: '🌜', color: '#4a3aa7' });
+  items.push({ id: 'wind', time: '9:00p', label: 'Wind down', detail: 'No screens ideally. Prep tomorrow\'s banana + lunch container.', icon: '😴', color: '#7c3aed' });
+  items.push({ id: 'sleep', time: '9:30p', label: 'Sleep — 8.5h in bed', detail: 'Protein + magnesium working overnight → muscle repair window', icon: '🌜', color: '#7c3aed' });
 
   return items;
 }
 
-// Sunday prep card (only shows on Sunday)
 function SundayPrepCard({ checks, toggle, dateStr }) {
   const PREP_ITEMS = [
     { id: 'prep_eggs', label: 'Boil 14 eggs', detail: 'Covers all 7 dinners' },
@@ -105,8 +88,8 @@ function SundayPrepCard({ checks, toggle, dateStr }) {
   const done = PREP_ITEMS.filter(i => todayChecks[i.id]).length;
 
   return (
-    <Card title="🧑‍🍳 Sunday Meal Prep (~45 min)" color="#ffa756" action={
-      <span style={{ fontSize: 11, fontFamily: MONO, color: done === PREP_ITEMS.length ? '#56fcd8' : '#6a7a9c' }}>
+    <Card title="🧑‍🍳 Sunday Meal Prep (~45 min)" color="#d97706" action={
+      <span style={{ fontSize: 11, fontFamily: MONO, color: done === PREP_ITEMS.length ? '#16a34a' : C.textMuted }}>
         {done}/{PREP_ITEMS.length}
       </span>
     }>
@@ -119,27 +102,27 @@ function SundayPrepCard({ checks, toggle, dateStr }) {
             style={{
               display: 'flex', gap: 10, alignItems: 'flex-start',
               padding: '10px 0', cursor: 'pointer',
-              borderBottom: i < PREP_ITEMS.length - 1 ? '1px solid #141828' : 'none',
+              borderBottom: i < PREP_ITEMS.length - 1 ? `1px solid ${C.divider}` : 'none',
               opacity: checked ? 0.45 : 1, transition: 'opacity 0.15s',
             }}
           >
             <div style={{
-              width: 20, height: 20, borderRadius: 2, flexShrink: 0, marginTop: 1,
-              border: `1px solid ${checked ? '#56fcd8' : '#1e2640'}`,
-              background: checked ? '#56fcd822' : 'transparent',
+              width: 20, height: 20, borderRadius: 3, flexShrink: 0, marginTop: 1,
+              border: `1.5px solid ${checked ? '#16a34a' : C.inputBorder}`,
+              background: checked ? '#16a34a14' : 'transparent',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 12, color: '#56fcd8',
+              fontSize: 12, color: '#16a34a',
             }}>
               {checked ? '✓' : ''}
             </div>
             <div>
-              <div style={{ fontSize: 14, color: '#dde8ff', textDecoration: checked ? 'line-through' : 'none' }}>{item.label}</div>
-              <div style={{ fontSize: 11, color: '#6a7a9c', fontFamily: MONO, marginTop: 2 }}>{item.detail}</div>
+              <div style={{ fontSize: 14, color: C.textPrimary, textDecoration: checked ? 'line-through' : 'none' }}>{item.label}</div>
+              <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>{item.detail}</div>
             </div>
           </div>
         );
       })}
-      <div style={{ marginTop: 12, fontSize: 11, color: '#6a7a9c', fontFamily: MONO }}>
+      <div style={{ marginTop: 12, fontSize: 11, color: C.textMuted, fontFamily: MONO }}>
         Wed night: move Thu–Fri frozen chicken to fridge to thaw. Assemble those containers.
       </div>
     </Card>
@@ -152,7 +135,6 @@ export default function ScheduleTracker() {
   const dateStr = todayDate();
   const dayIdx = todayDayIndex();
   const todayChecks = checks[dateStr] || {};
-
   const schedule = buildSchedule(dayIdx);
 
   const totalCheckable = schedule.filter(i => !i.passive).length;
@@ -181,46 +163,45 @@ export default function ScheduleTracker() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{
             fontSize: 11, fontFamily: MONO,
-            color: doneCount === totalCheckable ? '#56fcd8' : '#6a7a9c',
+            color: doneCount === totalCheckable ? '#16a34a' : C.textMuted,
           }}>
             {doneCount}/{totalCheckable}
           </span>
           <button
             onClick={clearAll}
             style={{
-              background: 'none', border: '1px solid #1e2640', color: '#6a7a9c',
-              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 2, cursor: 'pointer',
+              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
+              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
             }}
           >clear all</button>
         </div>
       }>
         <div style={{
           display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-          marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #141828',
+          marginBottom: 16, paddingBottom: 12, borderBottom: `1px solid ${C.divider}`,
         }}>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 600, color: '#dde8ff' }}>{dayName}</div>
+            <div style={{ fontSize: 18, fontWeight: 600, color: C.textPrimary }}>{dayName}</div>
             <div style={{ fontSize: 12, fontFamily: MONO, color: COLOR, marginTop: 2 }}>{dayType}</div>
           </div>
-          <div style={{ fontSize: 11, fontFamily: MONO, color: '#6a7a9c' }}>{dateStr}</div>
+          <div style={{ fontSize: 11, fontFamily: MONO, color: C.textMuted }}>{dateStr}</div>
         </div>
 
         <P>Tick items as you go through your day. Resets daily.</P>
 
-        {/* Macro targets */}
         <div style={{
           display: 'flex', gap: 16, marginBottom: 16, padding: '10px 14px',
-          background: '#0a1420', borderRadius: 2, border: '1px solid #1a2040',
+          background: C.inputBg, borderRadius: 4, border: `1px solid ${C.divider}`,
           flexWrap: 'wrap',
         }}>
-          <div style={{ fontSize: 11, color: '#6a7a9c', fontFamily: MONO }}>
-            🎯 <span style={{ color: '#dde8ff' }}>~{gym ? '2,550' : '2,300'} kcal</span>
+          <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>
+            🎯 <span style={{ color: C.textPrimary }}>~{gym ? '2,550' : '2,300'} kcal</span>
           </div>
-          <div style={{ fontSize: 11, color: '#6a7a9c', fontFamily: MONO }}>
-            🥩 <span style={{ color: '#dde8ff' }}>~{gym ? '148' : '135'}g protein</span>
+          <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>
+            🥩 <span style={{ color: C.textPrimary }}>~{gym ? '148' : '135'}g protein</span>
           </div>
-          <div style={{ fontSize: 11, color: '#6a7a9c', fontFamily: MONO }}>
-            😴 <span style={{ color: '#dde8ff' }}>8.5h sleep</span>
+          <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>
+            😴 <span style={{ color: C.textPrimary }}>8.5h sleep</span>
           </div>
         </div>
 
@@ -235,51 +216,48 @@ export default function ScheduleTracker() {
               style={{
                 display: 'flex', gap: 10, alignItems: 'flex-start',
                 padding: item.highlight ? '12px 10px' : '10px 0',
-                background: item.highlight ? '#56d6fc0a' : 'transparent',
-                borderRadius: item.highlight ? 3 : 0,
-                borderBottom: i < schedule.length - 1 ? '1px solid #141828' : 'none',
+                background: item.highlight ? '#eef6ff' : 'transparent',
+                borderRadius: item.highlight ? 4 : 0,
+                borderBottom: i < schedule.length - 1 ? `1px solid ${C.divider}` : 'none',
                 cursor: isPassive ? 'default' : 'pointer',
                 opacity: checked ? 0.4 : isPassive ? 0.55 : 1,
                 transition: 'opacity 0.15s',
               }}
             >
-              {/* Checkbox or spacer */}
               {isPassive ? (
                 <div style={{ width: 22, flexShrink: 0 }} />
               ) : (
                 <div style={{
-                  width: 22, height: 22, borderRadius: 2, flexShrink: 0, marginTop: 1,
-                  border: `1px solid ${checked ? '#56fcd8' : '#1e2640'}`,
-                  background: checked ? '#56fcd822' : 'transparent',
+                  width: 22, height: 22, borderRadius: 3, flexShrink: 0, marginTop: 1,
+                  border: `1.5px solid ${checked ? '#16a34a' : C.inputBorder}`,
+                  background: checked ? '#16a34a14' : 'transparent',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 13, color: '#56fcd8',
+                  fontSize: 13, color: '#16a34a',
                 }}>
                   {checked ? '✓' : ''}
                 </div>
               )}
 
-              {/* Time */}
               <div style={{
                 width: 55, flexShrink: 0, fontSize: 11, fontFamily: MONO,
-                color: item.color || '#6a7a9c', paddingTop: 3,
+                color: item.color || C.textMuted, paddingTop: 3,
               }}>
                 {item.time}
               </div>
 
-              {/* Content */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{
-                  fontSize: 14, color: checked ? '#6a7a9c' : '#dde8ff', fontWeight: 500,
+                  fontSize: 14, color: checked ? C.textMuted : C.textPrimary, fontWeight: 500,
                   textDecoration: checked ? 'line-through' : 'none',
                 }}>
                   {item.icon} {item.label}
                 </div>
-                <div style={{ fontSize: 11, color: '#6a7a9c', marginTop: 3, lineHeight: 1.5 }}>
+                <div style={{ fontSize: 11, color: C.textMuted, marginTop: 3, lineHeight: 1.5 }}>
                   {item.detail}
                 </div>
                 {item.sups && (
                   <div style={{
-                    fontSize: 11, fontFamily: MONO, color: '#9085e9',
+                    fontSize: 11, fontFamily: MONO, color: '#7c3aed',
                     marginTop: 4, lineHeight: 1.4,
                   }}>
                     💊 {item.sups}
@@ -291,7 +269,6 @@ export default function ScheduleTracker() {
         })}
       </Card>
 
-      {/* Sunday prep card */}
       {dayIdx === 0 && (
         <SundayPrepCard checks={checks} toggle={toggle} dateStr={dateStr} />
       )}

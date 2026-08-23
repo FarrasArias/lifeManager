@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useCloudSync } from '../hooks/useCloudSync';
-import { Card, P, Btn } from '../components/shared';
+import { Card, P } from '../components/shared';
 import { MONO } from '../constants/sections';
+import { C } from '../constants/colors';
+
+const COLOR = '#dc2626';
 
 const CATEGORIES = [
   { id: 'sciatica',  label: 'Sciatica / Foot', icon: '🦶', lowerIsBetter: true  },
@@ -14,8 +17,8 @@ const CATEGORIES = [
 const SCORE_LABELS_LOW = ['None', 'Mild', 'Moderate', 'Bad', 'Severe'];
 const SCORE_LABELS_SLEEP = ['Terrible', 'Poor', 'OK', 'Good', 'Great'];
 
-const SCORE_COLORS = ['#4a8c5c', '#7ab06e', '#c9a84c', '#c97a4c', '#c94c4c'];
-const SLEEP_COLORS = ['#c94c4c', '#c9a84c', '#c9c44c', '#7ab06e', '#4a8c5c'];
+const SCORE_COLORS = ['#16a34a', '#65a30d', '#d97706', '#ea580c', '#dc2626'];
+const SLEEP_COLORS = ['#dc2626', '#d97706', '#d4a706', '#65a30d', '#16a34a'];
 
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
@@ -34,9 +37,10 @@ function ScoreButton({ value, selected, lowerIsBetter, onClick }) {
     <button
       onClick={() => onClick(value)}
       style={{
-        flex: 1, padding: '10px 4px', border: selected ? `2px solid ${color}` : '2px solid #1e2640',
-        background: selected ? color + '33' : '#0a0d16', borderRadius: 3,
-        color: selected ? color : '#6a7a9c', fontSize: 12, fontFamily: 'inherit',
+        flex: 1, padding: '10px 4px',
+        border: selected ? `2px solid ${color}` : `2px solid ${C.cardBorder}`,
+        background: selected ? color + '14' : C.cardBg, borderRadius: 4,
+        color: selected ? color : C.textMuted, fontSize: 12, fontFamily: 'inherit',
         cursor: 'pointer', transition: 'all 0.15s', textAlign: 'center',
       }}
     >
@@ -47,7 +51,7 @@ function ScoreButton({ value, selected, lowerIsBetter, onClick }) {
 }
 
 function MiniBar({ score, lowerIsBetter }) {
-  if (!score) return <span style={{ color: '#1e2640', fontSize: 12 }}>—</span>;
+  if (!score) return <span style={{ color: C.divider, fontSize: 12 }}>—</span>;
   const colors = lowerIsBetter ? SCORE_COLORS : SLEEP_COLORS;
   const color = colors[score - 1];
   return (
@@ -55,7 +59,7 @@ function MiniBar({ score, lowerIsBetter }) {
       {[1,2,3,4,5].map(i => (
         <div key={i} style={{
           width: 8, height: 8, borderRadius: 1,
-          background: i <= score ? color : '#141828',
+          background: i <= score ? color : C.divider,
         }} />
       ))}
     </div>
@@ -81,16 +85,16 @@ export default function PainTracker() {
 
   return (
     <>
-      <Card title={`Daily Check-In — ${formatDate(today)}`} color="#ff6eb4">
+      <Card title={`Daily Check-In — ${formatDate(today)}`} color={COLOR}>
         <P>Quick daily pulse. Tap 1–5 for each category. Lower = better for pain/anxiety; higher = better for sleep. Data saves automatically.</P>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
           {CATEGORIES.map(cat => (
             <div key={cat.id}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <span style={{ fontSize: 18 }}>{cat.icon}</span>
-                <span style={{ fontSize: 14, color: '#dde8ff', fontWeight: 600 }}>{cat.label}</span>
+                <span style={{ fontSize: 14, color: C.textPrimary, fontWeight: 600 }}>{cat.label}</span>
                 {draft[cat.id] && (
-                  <span style={{ fontSize: 11, color: '#6a7a9c', fontFamily: MONO, marginLeft: 'auto' }}>
+                  <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginLeft: 'auto' }}>
                     logged ✓
                   </span>
                 )}
@@ -108,20 +112,20 @@ export default function PainTracker() {
             </div>
           ))}
         </div>
-        <div style={{ marginTop: 16, fontSize: 12, color: '#6a7a9c', fontFamily: MONO }}>
+        <div style={{ marginTop: 16, fontSize: 12, color: C.textMuted, fontFamily: MONO }}>
           {Object.keys(draft).length} / {CATEGORIES.length} logged today
         </div>
       </Card>
 
       {last14.length > 0 && (
-        <Card title="History — Last 14 Days" color="#ff6eb4">
+        <Card title="History — Last 14 Days" color={COLOR}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontFamily: MONO }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #1e2640' }}>
-                  <th style={{ textAlign: 'left', padding: '6px 8px', color: '#6a7a9c', fontWeight: 400 }}>Date</th>
+                <tr style={{ borderBottom: `1px solid ${C.divider}` }}>
+                  <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 400 }}>Date</th>
                   {CATEGORIES.map(c => (
-                    <th key={c.id} style={{ textAlign: 'center', padding: '6px 8px', color: '#6a7a9c', fontWeight: 400 }}>
+                    <th key={c.id} style={{ textAlign: 'center', padding: '6px 8px', color: C.textMuted, fontWeight: 400 }}>
                       {c.icon}
                     </th>
                   ))}
@@ -129,8 +133,8 @@ export default function PainTracker() {
               </thead>
               <tbody>
                 {last14.map(entry => (
-                  <tr key={entry.date} style={{ borderBottom: '1px solid #0a0d16' }}>
-                    <td style={{ padding: '6px 8px', color: entry.date === today ? '#ff6eb4' : '#3a4a6a', whiteSpace: 'nowrap' }}>
+                  <tr key={entry.date} style={{ borderBottom: `1px solid ${C.divider}` }}>
+                    <td style={{ padding: '6px 8px', color: entry.date === today ? COLOR : C.textMuted, whiteSpace: 'nowrap' }}>
                       {formatDate(entry.date)}
                     </td>
                     {CATEGORIES.map(cat => (
@@ -143,13 +147,13 @@ export default function PainTracker() {
               </tbody>
             </table>
           </div>
-          <div style={{ marginTop: 12, fontSize: 11, color: '#6a7a9c', fontFamily: MONO }}>
+          <div style={{ marginTop: 12, fontSize: 11, color: C.textMuted, fontFamily: MONO }}>
             Bars: filled = scored | {CATEGORIES.filter(c => c.lowerIsBetter).map(c => c.label).join(', ')} → lower is better &nbsp;·&nbsp; Sleep → higher is better
           </div>
         </Card>
       )}
 
-      <Card title="Streak — Physio & Habits" color="#ff6eb4">
+      <Card title="Streak — Physio & Habits" color={COLOR}>
         <DailyHabits />
       </Card>
     </>
@@ -181,10 +185,10 @@ function DailyHabits() {
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <div style={{ fontSize: 28, color: '#ff6eb4', fontFamily: MONO }}>{streak}</div>
+        <div style={{ fontSize: 28, color: COLOR, fontFamily: MONO }}>{streak}</div>
         <div>
-          <div style={{ fontSize: 13, color: '#dde8ff' }}>day streak</div>
-          <div style={{ fontSize: 11, color: '#6a7a9c' }}>all 5 habits completed</div>
+          <div style={{ fontSize: 13, color: C.textPrimary }}>day streak</div>
+          <div style={{ fontSize: 11, color: C.textMuted }}>all 5 habits completed</div>
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -195,21 +199,21 @@ function DailyHabits() {
               key={h.id} onClick={() => toggle(h.id)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 12,
-                padding: '10px 14px', borderRadius: 2, cursor: 'pointer',
-                background: done ? '#082018' : '#0a0d16',
-                border: done ? '1px solid #4a8c5c44' : '1px solid #141828',
+                padding: '10px 14px', borderRadius: 4, cursor: 'pointer',
+                background: done ? '#16a34a0a' : C.cardBg,
+                border: done ? '1px solid #16a34a44' : `1px solid ${C.divider}`,
                 transition: 'all 0.15s',
               }}
             >
               <div style={{
-                width: 20, height: 20, borderRadius: 2,
-                border: done ? '1px solid #4a8c5c' : '1px solid #1e2640',
-                background: done ? '#4a8c5c' : 'transparent',
+                width: 20, height: 20, borderRadius: 3,
+                border: done ? '1.5px solid #16a34a' : `1.5px solid ${C.inputBorder}`,
+                background: done ? '#16a34a' : 'transparent',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 13, color: '#0a0d16', flexShrink: 0,
+                fontSize: 13, color: '#ffffff', flexShrink: 0,
               }}>{done ? '✓' : ''}</div>
               <span style={{ fontSize: 16 }}>{h.icon}</span>
-              <span style={{ fontSize: 14, color: done ? '#56fcd8' : '#6a7a9c' }}>{h.label}</span>
+              <span style={{ fontSize: 14, color: done ? '#16a34a' : C.textSecondary }}>{h.label}</span>
             </div>
           );
         })}

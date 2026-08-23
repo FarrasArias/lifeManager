@@ -1,8 +1,9 @@
 import { useCloudSync } from '../hooks/useCloudSync';
 import { Card, P } from '../components/shared';
 import { MONO } from '../constants/sections';
+import { C } from '../constants/colors';
 
-const COLOR = '#a78bfa';
+const COLOR = '#7c3aed';
 
 function todayDate() { return new Date().toISOString().slice(0, 10); }
 
@@ -70,15 +71,15 @@ export default function SupplementTracker() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{
             fontSize: 11, fontFamily: MONO,
-            color: doneCount === ALL_IDS.length ? '#56fcd8' : '#6a7a9c',
+            color: doneCount === ALL_IDS.length ? '#16a34a' : C.textMuted,
           }}>
             {doneCount}/{ALL_IDS.length}
           </span>
           <button
             onClick={clearAll}
             style={{
-              background: 'none', border: '1px solid #1e2640', color: '#6a7a9c',
-              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 2, cursor: 'pointer',
+              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
+              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
             }}
           >clear all</button>
         </div>
@@ -97,30 +98,28 @@ export default function SupplementTracker() {
                 style={{
                   display: 'flex', gap: 10, alignItems: 'flex-start',
                   padding: '10px 0',
-                  borderBottom: i < group.items.length - 1 ? '1px solid #141828' : 'none',
+                  borderBottom: i < group.items.length - 1 ? `1px solid ${C.divider}` : 'none',
                   cursor: 'pointer', opacity: done ? 0.45 : 1,
                   transition: 'opacity 0.15s',
                 }}
               >
-                {/* Checkbox */}
                 <div style={{
-                  width: 22, height: 22, borderRadius: 2, flexShrink: 0, marginTop: 1,
-                  border: `1px solid ${done ? '#56fcd8' : '#1e2640'}`,
-                  background: done ? '#56fcd822' : 'transparent',
+                  width: 22, height: 22, borderRadius: 3, flexShrink: 0, marginTop: 1,
+                  border: `1.5px solid ${done ? '#16a34a' : C.inputBorder}`,
+                  background: done ? '#16a34a14' : 'transparent',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 13, color: '#56fcd8',
+                  fontSize: 13, color: '#16a34a',
                 }}>
                   {done ? '✓' : ''}
                 </div>
 
-                {/* Content */}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
                     gap: 8, flexWrap: 'wrap',
                   }}>
                     <span style={{
-                      fontSize: 14, color: '#dde8ff', fontWeight: 500,
+                      fontSize: 14, color: C.textPrimary, fontWeight: 500,
                       textDecoration: done ? 'line-through' : 'none',
                     }}>
                       {item.name}
@@ -133,7 +132,7 @@ export default function SupplementTracker() {
                     </span>
                   </div>
                   <div style={{
-                    fontSize: 11, color: '#4a6a5c', fontFamily: MONO,
+                    fontSize: 11, color: C.textMuted, fontFamily: MONO,
                     marginTop: 3, lineHeight: 1.4,
                   }}>
                     🎯 {item.why}

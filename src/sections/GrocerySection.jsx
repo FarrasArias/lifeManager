@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { Card, P } from '../components/shared';
 import { MONO } from '../constants/sections';
+import { C } from '../constants/colors';
 
-const COLOR = '#ffa756';
+const COLOR = '#d97706';
 
 // ─── Static grocery data ─────────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ const GROCERY = [
   },
   {
     category: '🥬 Fruits & vegetables',
-    color: '#1baf7a',
+    color: '#16a34a',
     items: [
       { id: 'avocados',     name: 'Avocados',                qty: '4-5',           note: '½/day breakfast' },
       { id: 'bananas',      name: 'Bananas',                 qty: '1 bunch (6-7)', note: 'Pre-workout + snacks' },
@@ -36,7 +37,7 @@ const GROCERY = [
   },
   {
     category: '🌾 Grains & carbs',
-    color: '#eda100',
+    color: '#d97706',
     items: [
       { id: 'bread',  name: 'Whole wheat bread', qty: '1 loaf',          note: '2 slices/day breakfast' },
       { id: 'oats',   name: 'Rolled oats',       qty: 'ongoing canister', note: '1 cup/day breakfast', bulk: true },
@@ -45,7 +46,7 @@ const GROCERY = [
   },
   {
     category: '🥜 Nuts, seeds & healthy fats',
-    color: '#c98500',
+    color: '#b45309',
     items: [
       { id: 'walnuts',    name: 'Walnuts',                 qty: '1 bag (200g+)',  note: 'Breakfast topping', bulk: true },
       { id: 'almonds',    name: 'Almonds (raw or roasted)', qty: '1 bag (300g+)', note: 'Snacks + dinner', bulk: true },
@@ -57,7 +58,7 @@ const GROCERY = [
   },
   {
     category: '🥛 Dairy & drinks',
-    color: '#56d6fc',
+    color: '#2563eb',
     items: [
       { id: 'milk',  name: 'Whole milk', qty: '2L carton', note: 'Daily shake' },
       { id: 'honey', name: 'Honey',      qty: '1 bottle',  note: 'Yogurt drizzle', bulk: true },
@@ -65,7 +66,7 @@ const GROCERY = [
   },
   {
     category: '🧂 Pantry & condiments',
-    color: '#6a7a9c',
+    color: '#6b7280',
     items: [
       { id: 'soy_sauce', name: 'Low sodium soy sauce',      qty: '1 bottle',  note: 'Rice bowl flavor', bulk: true },
       { id: 'salt',      name: 'Salt, pepper, garlic powder', qty: 'ongoing',  note: 'Seasoning', bulk: true },
@@ -74,7 +75,7 @@ const GROCERY = [
   },
   {
     category: '📦 Grab-and-go snacks',
-    color: '#d55181',
+    color: '#dc2626',
     items: [
       { id: 'protein_bars', name: 'Protein bars (low sugar)', qty: 'box of 12', note: 'Afternoon snack', bulk: true },
     ],
@@ -92,7 +93,7 @@ const GROCERY = [
 
 const SUPPLEMENTS = {
   category: '💊 Supplements',
-  color: '#a78bfa',
+  color: '#7c3aed',
   items: [
     { id: 'sup_omega3',  name: 'Omega-3 (NutraSea HP)',   qty: '1 bottle',     note: 'Morning — disc inflammation' },
     { id: 'sup_vitd',    name: 'Vitamin D3 2,500 IU',     qty: '1 bottle',     note: 'Morning — bone health' },
@@ -109,7 +110,7 @@ const SUPPLEMENTS = {
 
 const HOUSEHOLD = {
   category: '🏠 Household',
-  color: '#6a7a9c',
+  color: '#6b7280',
   items: [
     { id: 'house_tp',       name: 'Toilet paper',     qty: 'pack',  note: '' },
     { id: 'house_serum',    name: 'Hair serum',        qty: '1',     note: '' },
@@ -128,7 +129,7 @@ const ALL_SECTIONS = [...GROCERY, SUPPLEMENTS, HOUSEHOLD];
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-function CheckItem({ item, checked, onToggle }) {
+function CheckItem({ item, checked, onToggle, sectionColor }) {
   return (
     <div
       onClick={onToggle}
@@ -136,29 +137,29 @@ function CheckItem({ item, checked, onToggle }) {
         display: 'flex', gap: 10, alignItems: 'flex-start',
         padding: '9px 0', cursor: 'pointer',
         opacity: checked ? 0.4 : 1, transition: 'opacity 0.15s',
-        borderBottom: '1px solid #141828',
+        borderBottom: `1px solid ${C.divider}`,
       }}
     >
       <div style={{
-        width: 20, height: 20, borderRadius: 2, flexShrink: 0, marginTop: 1,
-        border: `1px solid ${checked ? COLOR : '#1e2640'}`,
-        background: checked ? COLOR : 'transparent',
+        width: 20, height: 20, borderRadius: 3, flexShrink: 0, marginTop: 1,
+        border: `1.5px solid ${checked ? '#16a34a' : C.inputBorder}`,
+        background: checked ? '#16a34a14' : 'transparent',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 12, color: '#0a0d16', fontWeight: 700,
+        fontSize: 12, color: '#16a34a',
       }}>
         {checked ? '✓' : ''}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{
-          fontSize: 14, color: checked ? '#6a7a9c' : '#dde8ff',
+          fontSize: 14, color: checked ? C.textMuted : C.textPrimary,
           textDecoration: checked ? 'line-through' : 'none',
         }}>
           {item.name}
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
-          <span style={{ fontSize: 11, fontFamily: MONO, color: COLOR }}>{item.qty}</span>
-          {item.note && <span style={{ fontSize: 11, color: '#6a7a9c' }}>— {item.note}</span>}
-          {item.bulk && <span style={{ fontSize: 10, fontFamily: MONO, padding: '1px 6px', background: '#1e2640', color: '#6a7a9c', borderRadius: 2 }}>monthly</span>}
+          <span style={{ fontSize: 11, fontFamily: MONO, color: sectionColor }}>{item.qty}</span>
+          {item.note && <span style={{ fontSize: 11, color: C.textMuted }}>— {item.note}</span>}
+          {item.bulk && <span style={{ fontSize: 10, fontFamily: MONO, padding: '1px 6px', background: C.inputBg, color: C.textMuted, borderRadius: 2, border: `1px solid ${C.divider}` }}>monthly</span>}
         </div>
       </div>
     </div>
@@ -197,15 +198,15 @@ export default function GrocerySection() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{
             fontSize: 11, fontFamily: MONO,
-            color: totalChecked > 0 ? COLOR : '#6a7a9c',
+            color: totalChecked > 0 ? COLOR : C.textMuted,
           }}>
             {totalChecked} need buying
           </span>
           <button
             onClick={clearAll}
             style={{
-              background: 'none', border: '1px solid #1e2640', color: '#6a7a9c',
-              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 2, cursor: 'pointer',
+              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
+              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
             }}
           >clear all</button>
         </div>
@@ -226,7 +227,7 @@ export default function GrocerySection() {
                 {sectionChecked > 0 && (
                   <span style={{
                     fontSize: 11, fontFamily: MONO, color: COLOR,
-                    background: '#ffa75616', padding: '2px 8px', borderRadius: 2,
+                    background: '#d9770614', padding: '2px 8px', borderRadius: 3,
                   }}>
                     {sectionChecked} to buy
                   </span>
@@ -235,8 +236,8 @@ export default function GrocerySection() {
                   <button
                     onClick={(e) => clearSection(section, e)}
                     style={{
-                      background: 'none', border: '1px solid #1e2640', color: '#6a7a9c',
-                      padding: '2px 8px', fontSize: 10, fontFamily: MONO, borderRadius: 2, cursor: 'pointer',
+                      background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
+                      padding: '2px 8px', fontSize: 10, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
                     }}
                   >bought</button>
                 )}
@@ -249,18 +250,19 @@ export default function GrocerySection() {
                 item={item}
                 checked={!!checkedItems[item.id]}
                 onToggle={() => toggleCheck(item.id)}
+                sectionColor={section.color}
               />
             ))}
           </Card>
         );
       })}
 
-      <Card title="🛒 Shopping strategy" color="#3a4a6a">
-        <div style={{ fontSize: 13, color: '#a0b0cc', lineHeight: 1.7 }}>
-          <div style={{ marginBottom: 8 }}><span style={{ color: '#dde8ff', fontWeight: 600 }}>Sunday main shop:</span> eggs, rotisserie chicken, avocados, bananas, fruit, yogurt, milk, bread</div>
-          <div style={{ marginBottom: 8 }}><span style={{ color: '#dde8ff', fontWeight: 600 }}>Wednesday top-up:</span> avocados (if browning), bananas, milk if running low</div>
-          <div style={{ marginBottom: 8 }}><span style={{ color: '#dde8ff', fontWeight: 600 }}>T&T sushi days:</span> grab 2× salmon nigiri packs at lunch (no advance buy needed)</div>
-          <div><span style={{ color: '#dde8ff', fontWeight: 600 }}>Monthly bulk:</span> oats, rice, whey, nuts, frozen berries/veggies, protein bars, supplements</div>
+      <Card title="🛒 Shopping strategy" color="#6b7280">
+        <div style={{ fontSize: 13, color: C.textSecondary, lineHeight: 1.7 }}>
+          <div style={{ marginBottom: 8 }}><span style={{ color: C.textPrimary, fontWeight: 600 }}>Sunday main shop:</span> eggs, rotisserie chicken, avocados, bananas, fruit, yogurt, milk, bread</div>
+          <div style={{ marginBottom: 8 }}><span style={{ color: C.textPrimary, fontWeight: 600 }}>Wednesday top-up:</span> avocados (if browning), bananas, milk if running low</div>
+          <div style={{ marginBottom: 8 }}><span style={{ color: C.textPrimary, fontWeight: 600 }}>T&T sushi days:</span> grab 2× salmon nigiri packs at lunch (no advance buy needed)</div>
+          <div><span style={{ color: C.textPrimary, fontWeight: 600 }}>Monthly bulk:</span> oats, rice, whey, nuts, frozen berries/veggies, protein bars, supplements</div>
         </div>
       </Card>
     </>
