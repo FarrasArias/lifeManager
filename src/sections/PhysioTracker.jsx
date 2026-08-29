@@ -22,33 +22,32 @@ const DAYS_OF_WEEK = [
 const JS_DAY_TO_KEY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 const ROTATION = {
-  mon: { neck: true,  core: false, legs: true  },
-  tue: { neck: false, core: true,  legs: false },
-  wed: { neck: true,  core: false, legs: true  },
-  thu: { neck: false, core: true,  legs: false },
-  fri: { neck: true,  core: false, legs: true  },
-  sat: { neck: false, core: true,  legs: false },
-  sun: { neck: true,  core: false, legs: true  },
+  mon: { neck: false, core: true,  legs: false },
+  tue: { neck: true,  core: false, legs: true  },
+  wed: { neck: false, core: true,  legs: false },
+  thu: { neck: true,  core: false, legs: true  },
+  fri: { neck: false, core: true,  legs: false },
+  sat: { neck: true,  core: false, legs: true  },
+  sun: { neck: false, core: true,  legs: false },
 };
 
 const SCHEDULE = {
   mon: [
     { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
     { id: 'gym',     label: 'Gym — Day 1: Push',                     time: '50 min', cat: 'gym' },
-    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
-    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
+    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
     { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
   ],
   tue: [
     { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
     { id: 'gym',     label: 'Gym — Day 2: Legs',                     time: '50 min', cat: 'gym' },
-    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
+    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
+    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
     { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
   ],
   wed: [
     { id: 'cardio',  label: 'Cardio (recumbent bike)',                time: '20 min', cat: 'cardio' },
-    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
-    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
+    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
     { id: 'nerve',   label: 'Full nerve flossing session',            time: '10 min', cat: 'daily' },
     { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
     { id: 'stretch', label: 'Pausa activa / stretching',              time: '10 min', cat: 'daily' },
@@ -56,13 +55,13 @@ const SCHEDULE = {
   thu: [
     { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
     { id: 'gym',     label: 'Gym — Day 3: Pull',                     time: '50 min', cat: 'gym' },
-    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
+    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
+    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
     { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
   ],
   fri: [
     { id: 'cardio',  label: 'Cardio (recumbent bike)',                time: '20 min', cat: 'cardio' },
-    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
-    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
+    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
     { id: 'nerve',   label: 'Full nerve flossing session',            time: '10 min', cat: 'daily' },
     { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
     { id: 'stretch', label: 'Pausa activa / stretching',              time: '10 min', cat: 'daily' },
@@ -70,12 +69,12 @@ const SCHEDULE = {
   sat: [
     { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
     { id: 'gym',     label: 'Gym — Day 4: Push/Pull Hybrid',         time: '50 min', cat: 'gym' },
-    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
+    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
+    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
     { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
   ],
   sun: [
-    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
-    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
+    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
     { id: 'nerve',   label: 'Nerve flossing (gentle)',                time: '5 min',  cat: 'daily' },
     { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
     { id: 'stretch', label: 'Pausa activa / stretching',              time: '10 min', cat: 'daily' },

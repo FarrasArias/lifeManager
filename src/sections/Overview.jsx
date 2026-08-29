@@ -129,13 +129,13 @@ export default function Overview() {
       <Card title="Weekly Rhythm" color="#5a7a9c">
         <div style={{ fontSize: 13, color: C.textSecondary, lineHeight: 1.8 }}>
           {[
-            { day: 'Mon', label: 'Gym Push', physio: 'Neck + Legs', color: '#2563eb' },
-            { day: 'Tue', label: 'Gym Legs', physio: 'Core', color: '#2563eb' },
-            { day: 'Wed', label: 'Cardio + Recovery', physio: 'Neck + Legs', color: '#16a34a' },
-            { day: 'Thu', label: 'Gym Pull', physio: 'Core', color: '#2563eb' },
-            { day: 'Fri', label: 'Cardio + Recovery', physio: 'Neck + Legs', color: '#16a34a' },
-            { day: 'Sat', label: 'Gym Hybrid', physio: 'Core', color: '#2563eb' },
-            { day: 'Sun', label: 'Rest + Meal Prep', physio: 'Neck + Legs', color: '#8a8880' },
+            { day: 'Mon', label: 'Gym Push', physio: 'Core', color: '#2563eb' },
+            { day: 'Tue', label: 'Gym Legs', physio: 'Neck + Legs', color: '#2563eb' },
+            { day: 'Wed', label: 'Cardio + Recovery', physio: 'Core', color: '#16a34a' },
+            { day: 'Thu', label: 'Gym Pull', physio: 'Neck + Legs', color: '#2563eb' },
+            { day: 'Fri', label: 'Cardio + Recovery', physio: 'Core', color: '#16a34a' },
+            { day: 'Sat', label: 'Gym Hybrid', physio: 'Neck + Legs', color: '#2563eb' },
+            { day: 'Sun', label: 'Rest + Meal Prep', physio: 'Core', color: '#8a8880' },
           ].map((d, i) => (
             <div key={i} style={{
               display: 'flex', alignItems: 'center', gap: 12,

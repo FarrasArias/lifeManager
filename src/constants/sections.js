@@ -7,6 +7,7 @@ export const SECTIONS = [
   { id: 'supps',     title: 'Supplements',      icon: '💊', color: '#7c3aed' },
   { id: 'dsched',    title: 'Daily Schedule',   icon: '◶', color: '#2563eb' },
   { id: 'grocery',   title: 'Grocery List',     icon: '◫', color: '#d97706' },
+  { id: 'meditate', title: 'Meditation',       icon: '🧘', color: '#7c3aed' },
 ];
 
 export const NAV_GROUPS = [
@@ -29,6 +30,7 @@ export const NAV_GROUPS = [
       { id: 'supps',   title: 'Supplements'    },
       { id: 'dsched',  title: 'Daily Schedule' },
       { id: 'grocery', title: 'Grocery List'   },
+      { id: 'meditate', title: 'Meditation'   },
     ],
   },
   {

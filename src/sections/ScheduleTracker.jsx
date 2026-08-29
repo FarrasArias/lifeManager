@@ -69,7 +69,8 @@ function buildSchedule(dayIdx) {
     sups: 'Curcumin (with food) · Magnesium + Pregabalin (before bed)',
   });
 
-  items.push({ id: 'wind', time: '9:00p', label: 'Wind down', detail: 'No screens ideally. Prep tomorrow\'s banana + lunch container.', icon: '😴', color: '#7c3aed' });
+  items.push({ id: 'meditate', time: '9:00p', label: 'Meditation — 5 min breath focus', detail: 'Count exhales 1-10, repeat. Mind wanders → notice → restart at 1. See Meditation tab for full instructions.', icon: '🧘', color: '#7c3aed' });
+  items.push({ id: 'wind', time: '9:05p', label: 'Wind down', detail: 'No screens ideally. Prep tomorrow\'s banana + lunch container.', icon: '😴', color: '#7c3aed' });
   items.push({ id: 'sleep', time: '9:30p', label: 'Sleep — 8.5h in bed', detail: 'Protein + magnesium working overnight → muscle repair window', icon: '🌜', color: '#7c3aed' });
 
   return items;
