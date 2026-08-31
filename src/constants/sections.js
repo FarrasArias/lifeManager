@@ -8,6 +8,7 @@ export const SECTIONS = [
   { id: 'dsched',    title: 'Daily Schedule',   icon: '◶', color: '#2563eb' },
   { id: 'grocery',   title: 'Grocery List',     icon: '◫', color: '#d97706' },
   { id: 'meditate', title: 'Meditation',       icon: '🧘', color: '#7c3aed' },
+  { id: 'guitar',   title: 'Guitar',           icon: '🎸', color: '#b45309' },
 ];
 
 export const NAV_GROUPS = [
@@ -40,6 +41,7 @@ export const NAV_GROUPS = [
     color: '#0d9488',
     sections: [
       { id: 'ailments', title: 'Ailments & Conditions' },
+      { id: 'guitar',   title: 'Guitar Restart Guide' },
     ],
   },
 ];

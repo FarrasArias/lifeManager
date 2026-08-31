@@ -13,6 +13,7 @@ import PhysioTracker from './sections/PhysioTracker';
 import SupplementTracker from './sections/SupplementTracker';
 import ScheduleTracker from './sections/ScheduleTracker';
 import MeditationSection from './sections/MeditationSection';
+import GuitarSection from './sections/GuitarSection';
 
 // ─── Login ────────────────────────────────────────────────────────────────────
 
@@ -271,6 +272,7 @@ export default function App() {
         {active === 'supps'     && <SupplementTracker />}
         {active === 'dsched'    && <ScheduleTracker />}
         {active === 'meditate' && <MeditationSection />}
+        {active === 'guitar'   && <GuitarSection />}
       </div>
     </div>
   );

@@ -1,9 +1,22 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { Card, P, Tag, Btn } from '../components/shared';
 import { MONO } from '../constants/sections';
 import { C } from '../constants/colors';
 import { GYM_DAYS, WARMUP } from '../constants/exercises';
+
+function todayDate() { return new Date().toISOString().slice(0, 10); }
+
+// Find which other days share the same exercise id
+function sharedDayLabel(exId, currentDayIdx) {
+  const otherDays = [];
+  GYM_DAYS.forEach((d, i) => {
+    if (i !== currentDayIdx && d.exercises.some(e => e.id === exId)) {
+      otherDays.push(d.label.split('—')[0].trim());
+    }
+  });
+  return otherDays.length ? otherDays.join(', ') : null;
+}
 
 function initProgress(exercises) {
   const out = {};
@@ -19,7 +32,7 @@ function initProgress(exercises) {
   return out;
 }
 
-function ExerciseRow({ ex, progress, onUpdate }) {
+function ExerciseRow({ ex, progress, onUpdate, checked, onToggleCheck, dayIdx }) {
   const p = progress[ex.id] || {
     weight: ex.defaultWeight, reps: ex.reps, sets: ex.sets,
     userNotes: '', readyToIncrease: false,
@@ -27,13 +40,18 @@ function ExerciseRow({ ex, progress, onUpdate }) {
   const currentSets = p.sets ?? ex.sets;
   const [editingWeight, setEditingWeight] = useState(false);
   const [weightInput, setWeightInput] = useState(p.weight);
+  const [localNotes, setLocalNotes] = useState(p.userNotes || '');
+
+  // Sync local notes when progress changes externally (e.g. switching days)
+  useEffect(() => { setLocalNotes(p.userNotes || ''); }, [p.userNotes]);
+  useEffect(() => { setWeightInput(p.weight); }, [p.weight]);
 
   const incReps = () => onUpdate(ex.id, { ...p, reps: p.reps + 1 });
   const decReps = () => onUpdate(ex.id, { ...p, reps: Math.max(p.reps - 1, 0) });
   const incSets = () => onUpdate(ex.id, { ...p, sets: currentSets + 1 });
   const decSets = () => onUpdate(ex.id, { ...p, sets: Math.max(currentSets - 1, 1) });
 
-  const saveWeight = () => {
+  const finishEditing = () => {
     onUpdate(ex.id, { ...p, weight: weightInput });
     setEditingWeight(false);
   };
@@ -42,14 +60,19 @@ function ExerciseRow({ ex, progress, onUpdate }) {
     onUpdate(ex.id, { ...p, readyToIncrease: !p.readyToIncrease });
   };
 
-  const updateNotes = (val) => {
-    onUpdate(ex.id, { ...p, userNotes: val });
+  const saveNotes = () => {
+    if (localNotes !== (p.userNotes || '')) {
+      onUpdate(ex.id, { ...p, userNotes: localNotes });
+    }
   };
+
+  const shared = sharedDayLabel(ex.id, dayIdx);
 
   return (
     <div style={{
       padding: '12px 0', borderBottom: `1px solid ${C.divider}`,
       display: 'flex', flexDirection: 'column', gap: 8,
+      opacity: checked ? 0.45 : 1, transition: 'opacity 0.15s',
     }}>
       {ex.guide && (
         <div style={{ fontSize: 11, color: '#16a34a', fontFamily: MONO }}>
@@ -58,13 +81,38 @@ function ExerciseRow({ ex, progress, onUpdate }) {
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, color: C.textPrimary }}>{ex.name}</div>
-          <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>{ex.notes}</div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flex: 1 }}>
+          {/* Checkbox */}
+          <div
+            onClick={(e) => { e.stopPropagation(); onToggleCheck(); }}
+            style={{
+              width: 22, height: 22, borderRadius: 3, flexShrink: 0, marginTop: 1,
+              border: `1.5px solid ${checked ? '#16a34a' : C.inputBorder}`,
+              background: checked ? '#16a34a14' : 'transparent',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 13, color: '#16a34a', cursor: 'pointer',
+            }}
+          >
+            {checked ? '✓' : ''}
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{
+              fontSize: 14, color: C.textPrimary,
+              textDecoration: checked ? 'line-through' : 'none',
+            }}>
+              {ex.name}
+            </div>
+            <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>{ex.notes}</div>
+            {shared && (
+              <div style={{ fontSize: 10, fontFamily: MONO, color: '#2563eb', marginTop: 2 }}>
+                🔗 synced with {shared}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginLeft: 32 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>SETS</span>
           <button onClick={decSets} style={ctrlBtn}>−</button>
@@ -91,14 +139,18 @@ function ExerciseRow({ ex, progress, onUpdate }) {
                 <input
                   autoFocus value={weightInput}
                   onChange={e => setWeightInput(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') saveWeight(); if (e.key === 'Escape') setEditingWeight(false); }}
+                  onBlur={finishEditing}
+                  onKeyDown={e => { if (e.key === 'Enter') finishEditing(); if (e.key === 'Escape') { setWeightInput(p.weight); setEditingWeight(false); } }}
                   style={{
-                    background: C.inputBg, border: `1px solid #2563eb`, color: C.textPrimary,
+                    background: C.inputBg, border: '1px solid #2563eb', color: C.textPrimary,
                     padding: '3px 8px', fontSize: 13, fontFamily: MONO, borderRadius: 3,
                     width: 80, outline: 'none',
                   }}
                 />
-                <button onClick={saveWeight} style={{ ...ctrlBtn, color: '#16a34a', borderColor: '#16a34a' }}>✓</button>
+                <button
+                  onMouseDown={e => { e.preventDefault(); finishEditing(); }}
+                  style={{ ...ctrlBtn, color: '#16a34a', borderColor: '#16a34a' }}
+                >✓</button>
               </>
             ) : (
               <button
@@ -125,12 +177,13 @@ function ExerciseRow({ ex, progress, onUpdate }) {
         >{p.readyToIncrease ? '⬆ increase next' : '⬆ flag'}</button>
       </div>
 
-      <div style={{ marginTop: 2 }}>
+      <div style={{ marginTop: 2, marginLeft: 32 }}>
         <input
           type="text"
           placeholder="Notes…"
-          value={p.userNotes || ''}
-          onChange={e => updateNotes(e.target.value)}
+          value={localNotes}
+          onChange={e => setLocalNotes(e.target.value)}
+          onBlur={saveNotes}
           style={{
             width: '100%', boxSizing: 'border-box',
             background: C.inputBg, border: `1px solid ${C.inputBorder}`, color: C.textSecondary,
@@ -154,12 +207,27 @@ const GYM_COLOR = '#2563eb';
 
 export default function GymTracker() {
   const [gymProgress, setGymProgress] = useCloudSync('gymProgress', {});
+  const [gymChecks, setGymChecks] = useCloudSync('gymDayChecks', {});
   const [activeDay, setActiveDay] = useState(0);
 
   const day = GYM_DAYS[activeDay];
+  const dateStr = todayDate();
+  const todayChecks = gymChecks[dateStr] || {};
+  const doneCount = day.exercises.filter(ex => todayChecks[ex.id]).length;
 
   const update = (exId, newP) => {
     setGymProgress(prev => ({ ...prev, [exId]: newP }));
+  };
+
+  const toggleCheck = (exId) => {
+    setGymChecks(prev => {
+      const dayChecks = prev[dateStr] || {};
+      return { ...prev, [dateStr]: { ...dayChecks, [exId]: !dayChecks[exId] } };
+    });
+  };
+
+  const clearChecks = () => {
+    setGymChecks(prev => ({ ...prev, [dateStr]: {} }));
   };
 
   const resetDay = () => {
@@ -229,7 +297,8 @@ export default function GymTracker() {
           <div style={{ fontSize: 13, color: C.textSecondary }}>
             ⦿ Chin tucked on every exercise — cervical health first.<br />
             ⦿ LEFT ARM: stop if cold/tingling. Note which exercises trigger it.<br />
-            ⦿ Compounds RIR 2-3 · Isolation RIR 0-1 · Rehab/core controlled.
+            ⦿ Compounds RIR 2-3 · Isolation RIR 0-1 · Rehab/core controlled.<br />
+            ⦿ 🔗 Shared exercises sync weight/reps across days automatically.
           </div>
         </div>
         <Tag bg="#eef6ff">4 days/week</Tag>
@@ -260,14 +329,29 @@ export default function GymTracker() {
       </div>
 
       <Card title={day.label} color={GYM_COLOR} action={
-        <button
-          onClick={resetDay}
-          title="Reset this day to starting values"
-          style={{
-            background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
-            padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
-          }}
-        >reset</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{
+            fontSize: 11, fontFamily: MONO,
+            color: doneCount === day.exercises.length ? '#16a34a' : C.textMuted,
+          }}>
+            {doneCount}/{day.exercises.length}
+          </span>
+          <button
+            onClick={clearChecks}
+            style={{
+              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
+              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
+            }}
+          >clear ✓</button>
+          <button
+            onClick={resetDay}
+            title="Reset this day's weights/reps to starting values"
+            style={{
+              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
+              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
+            }}
+          >reset</button>
+        </div>
       }>
         <div style={{ marginBottom: 8 }}>
           {day.tags.map(t => <Tag key={t} bg="#f3e8ff">{t}</Tag>)}
@@ -277,6 +361,9 @@ export default function GymTracker() {
             key={ex.id} ex={ex}
             progress={gymProgress}
             onUpdate={update}
+            checked={!!todayChecks[ex.id]}
+            onToggleCheck={() => toggleCheck(ex.id)}
+            dayIdx={activeDay}
           />
         ))}
       </Card>
