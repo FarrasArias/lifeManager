@@ -39,8 +39,10 @@ export const DAY1 = [
   { id: 'cable_lat_raise',    name: 'Cable lateral raise',               sets: 3, reps: 12, defaultWeight: '5kg',  hasWeight: true,  notes: 'Lead with pinky, no momentum, LIGHT. LEFT ARM: monitor',                        guide: '12-15 reps · RIR 1' },  // ← SHARED: Day 4
   // ALT: { id: 'db_lat_raise', name: 'DB lateral raise', sets: 3, reps: 12, defaultWeight: '5kg', hasWeight: true, notes: 'Same cues, DBs instead of cable', guide: '12-15 reps · RIR 1' },
   { id: 'cable_row_postural', name: 'Cable row (postural)',              sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true,  notes: 'Postural correction — elbows 30-45°, squeeze 1s. Supports cervical health',    guide: '12-15 reps · RIR 2' },
-  { id: 'triceps_pressdown',  name: 'Triceps rope pressdown',            sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true,  notes: 'ELBOW: NO full lockout. LEFT ARM: skip or right-only if cold/tingly',           guide: '12-15 reps · RIR 1' },
+  { id: 'triceps_pressdown',  name: 'Triceps rope pressdown',            sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true,  notes: 'ELBOW: NO full lockout. LEFT ARM: skip or right-only if cold/tingly',           guide: '12-15 reps · RIR 1' },  // ← SHARED: Day 1 + Day 4
   // ALT: { id: 'triceps_overhead', name: 'Overhead cable triceps ext', sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true, notes: 'Long head emphasis. Be careful with shoulder position', guide: '12-15 reps · RIR 1' },
+  { id: 'bayesian_curl',      name: 'Bayesian cable curl (single-arm, neutral)', sets: 3, reps: 12, defaultWeight: '7kg', hasWeight: true, notes: 'Face AWAY from low cable. Thumb-up grip. Stop at 160-170° extension — don\'t fully straighten. Left arm: match or reduce weight vs right', guide: '12-15 reps · RIR 1 · ⬆ ADD WEEK 2' },
+  // ALT: { id: 'incline_db_curl', name: 'Incline DB curl (15-30°)', sets: 3, reps: 10, defaultWeight: '8kg', hasWeight: true, notes: 'Long head stretch. Only if shoulder handles arm-behind position', guide: '10-12 reps · RIR 1' },
   { id: 'pallof_press',       name: 'Pallof press (core)',               sets: 2, reps: 10, defaultWeight: '14kg', hasWeight: true,  notes: 'Anti-rotation — brace transverse abs, slow and controlled',                     guide: '10-12 reps · controlled' },  // ← SHARED: Day 4
 ];
 
@@ -63,8 +65,9 @@ export const DAY3 = [
   { id: 'single_arm_pulldown',  name: 'Single-arm cable pulldown',        sets: 3, reps: 10, defaultWeight: '14kg', hasWeight: true,  notes: 'Strict form, feel the lat. Do right first, match/reduce left',                 guide: '10-12 reps · RIR 1-2' },
   { id: 'straight_arm_pulldown', name: 'Straight-arm pulldown',           sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true,  notes: 'Slight forward lean, long arc, squeeze at bottom',                             guide: '12-15 reps · RIR 1' },
   { id: 'reverse_cable_fly',    name: 'Reverse cable fly',                sets: 3, reps: 12, defaultWeight: '5kg',  hasWeight: true,  notes: 'POSTURAL: rear delt focus, light. Critical for cervical health',               guide: '12-15 reps · RIR 1' },  // ← SHARED: Day 4
-  { id: 'cable_curls',          name: 'Cable curls',                      sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true,  notes: 'ELBOW: no full extension. LEFT ARM: stop if cold/tingly. Alt: hammer curls',   guide: '12-15 reps · RIR 1' },
+  { id: 'cable_curls',          name: 'Cable curls (single-arm)',          sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true,  notes: 'Single-arm: do right first, match/reduce left. ELBOW: stop at ~160-170° extension. Short-head emphasis (complements Bayesian curl on Day 1)', guide: '12-15 reps · RIR 1' },
   // ALT: { id: 'db_hammer_curls', name: 'DB hammer curls', sets: 3, reps: 12, defaultWeight: '10kg', hasWeight: true, notes: 'Neutral grip = less nerve stress on left arm', guide: '12-15 reps · RIR 1' },
+  { id: 'cable_kickback',       name: 'Cable tricep kickback (single-arm)', sets: 2, reps: 12, defaultWeight: '5kg', hasWeight: true, notes: 'Hinge forward, upper arm locked by side. Extend without full lockout. Very elbow-friendly. Do right first, match/reduce left', guide: '12-15 reps · RIR 1 · ⬆ ADD WEEK 3' },
   { id: 'bird_dogs',            name: 'Bird-dogs (core)',                 sets: 2, reps: 8,  defaultWeight: '',     hasWeight: false, notes: 'Hold 3s at top, anti-extension (each side)',                                   guide: '8 each · controlled' },
 ];
 
@@ -73,8 +76,8 @@ export const DAY4 = [
   { id: 'seated_cable_row',   name: 'Seated cable row (neutral grip)',   sets: 3, reps: 10, defaultWeight: '30kg', hasWeight: true,  notes: '2nd weekly back stimulus. Upper back + cervical support',                      guide: '10-12 reps · RIR 2' },    // ← SHARED: Day 3
   { id: 'cable_lat_raise',    name: 'Cable lateral raise',               sets: 3, reps: 12, defaultWeight: '5kg',  hasWeight: true,  notes: 'Side delts respond well to higher frequency. LEFT ARM: monitor',               guide: '12-15 reps · RIR 1' },    // ← SHARED: Day 1
   { id: 'reverse_cable_fly',  name: 'Reverse cable fly',                 sets: 3, reps: 12, defaultWeight: '5kg',  hasWeight: true,  notes: 'CRITICAL for cervical health — strengthens lower traps/rhomboids',             guide: '12-15 reps · RIR 1' },    // ← SHARED: Day 3
-  { id: 'cable_curls_hammer', name: 'Cable curls (hammer grip)',          sets: 3, reps: 12, defaultWeight: '12kg', hasWeight: true,  notes: 'Alternate weeks with triceps. Neutral grip = less nerve stress',               guide: '12-15 reps · RIR 1 · alt weeks' },
-  // ALT: { id: 'triceps_pressdown', name: 'Triceps rope pressdown', sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true, notes: 'Swap with curls every other week', guide: '12-15 reps · RIR 1' },
+  { id: 'cable_curls_hammer', name: 'Cable curls (hammer grip)',          sets: 3, reps: 12, defaultWeight: '12kg', hasWeight: true,  notes: 'Neutral grip = less nerve stress. 3rd weekly bicep stimulus',                   guide: '12-15 reps · RIR 1' },
+  { id: 'triceps_pressdown',  name: 'Triceps rope pressdown',            sets: 3, reps: 12, defaultWeight: '14kg', hasWeight: true,  notes: '2nd weekly tricep stimulus. Same rules: no full lockout',                       guide: '12-15 reps · RIR 1' },    // ← SHARED: Day 1
   { id: 'pallof_press',       name: 'Pallof press (core)',               sets: 2, reps: 10, defaultWeight: '14kg', hasWeight: true,  notes: 'Anti-rotation, different angle than Day 1',                                    guide: '10-12 reps · controlled' },  // ← SHARED: Day 1
   { id: 'side_plank',         name: 'Side plank (each side)',            sets: 2, reps: 1,  defaultWeight: '',     hasWeight: false, notes: 'Hold 20-30s. Lateral stability, spine-safe, supports scoliosis',               guide: '20-30s hold · each side' },
 ];
@@ -101,8 +104,8 @@ export const DAY4 = [
 // { id: 'cable_woodchop', name: 'Cable woodchop', sets: 2, reps: 10, defaultWeight: '10kg', hasWeight: true, notes: 'Rotational control, brace through the move', guide: '10-12 reps · controlled' },
 
 export const GYM_DAYS = [
-  { id: 'day1', label: 'Day 1 — PUSH',              tags: ['Chest', 'Shoulders', 'Triceps'],          exercises: DAY1 },
+  { id: 'day1', label: 'Day 1 — PUSH',              tags: ['Chest', 'Shoulders', 'Triceps', 'Biceps'], exercises: DAY1 },
   { id: 'day2', label: 'Day 2 — LEGS',              tags: ['Quads', 'Hamstrings', 'Calves', 'Glutes'], exercises: DAY2 },
-  { id: 'day3', label: 'Day 3 — PULL',              tags: ['Back', 'Biceps', 'Rear Delts'],           exercises: DAY3 },
+  { id: 'day3', label: 'Day 3 — PULL',              tags: ['Back', 'Biceps', 'Rear Delts', 'Triceps'], exercises: DAY3 },
   { id: 'day4', label: 'Day 4 — PUSH/PULL HYBRID',  tags: ['Chest', 'Back', 'Shoulders', 'Arms'],    exercises: DAY4 },
 ];
