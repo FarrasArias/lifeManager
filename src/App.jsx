@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 import { useAuth } from './contexts/AuthContext';
 import { NAV_GROUPS, FONT, MONO } from './constants/sections';
@@ -23,6 +23,21 @@ function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+
+  const resetPassword = async () => {
+    if (!email) { setError('Enter your email first'); return; }
+    setLoading(true);
+    setError('');
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setResetSent(true);
+    } catch (e) {
+      setError(e.code === 'auth/user-not-found' ? 'No account with that email' : 'Could not send reset email');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const attempt = async () => {
     if (!email || !password) return;
@@ -102,6 +117,21 @@ function Login() {
             cursor: loading ? 'default' : 'pointer', letterSpacing: '0.05em',
           }}
         >{loading ? 'Signing in…' : 'Enter'}</button>
+        {resetSent ? (
+          <div style={{ fontSize: 12, color: '#16a34a', marginTop: 12, fontFamily: MONO, textAlign: 'center' }}>
+            Reset email sent — check your inbox
+          </div>
+        ) : (
+          <button
+            onClick={resetPassword}
+            disabled={loading}
+            style={{
+              display: 'block', width: '100%', background: 'none', border: 'none',
+              color: C.textMuted, fontSize: 12, fontFamily: MONO, cursor: 'pointer',
+              marginTop: 12, padding: 0, textAlign: 'center',
+            }}
+          >Forgot password?</button>
+        )}
       </div>
       <style>{`
         @keyframes shake {
