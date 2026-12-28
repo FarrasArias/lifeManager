@@ -1,6 +1,11 @@
 import { useState } from 'react';
+import PainRule from '../components/PainRule';
+import { Card, CheckRow, Count, Facts, P } from '../components/shared';
 import { useCloudSync } from '../hooks/useCloudSync';
-import { Card, P } from '../components/shared';
+import { useDayChecks } from '../hooks/useDayChecks';
+import { useToday } from '../hooks/useToday';
+import { BREAKS, EVENING_SESSIONS, EVENING_SET, MORNING_SET } from '../constants/dailySets';
+import { cardioOn, WEEK, WEEK_ORDER, weekday } from '../constants/plan';
 import { MONO } from '../constants/sections';
 import { C } from '../constants/colors';
 
@@ -8,112 +13,92 @@ const COLOR = '#ea580c';
 
 function uid() { return Math.random().toString(36).slice(2, 8); }
 
-// ── Daily schedule data (from master plan Section 5) ────────────────────────
-const DAYS_OF_WEEK = [
-  { key: 'mon', short: 'M',   label: 'Monday' },
-  { key: 'tue', short: 'T',   label: 'Tuesday' },
-  { key: 'wed', short: 'W',   label: 'Wednesday' },
-  { key: 'thu', short: 'Th',  label: 'Thursday' },
-  { key: 'fri', short: 'F',   label: 'Friday' },
-  { key: 'sat', short: 'S',   label: 'Saturday' },
-  { key: 'sun', short: 'Su',  label: 'Sunday' },
+// ── The week ────────────────────────────────────────────────────────────────
+const ROTATION = [
+  { label: 'Elbow, neck',  color: '#ea580c', days: [6, 1, 3] },
+  { label: 'Back, core',   color: '#7c3aed', days: [0, 2, 3] },
+  { label: 'Legs, glutes', color: '#16a34a', days: [0, 3, 5] },
+  { label: 'Cardio, walk', color: '#2563eb', days: [6, 2, 4, 5] },
 ];
 
-const JS_DAY_TO_KEY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+function RotationTable({ today, selected, onSelect }) {
+  return (
+    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontFamily: MONO }}>
+      <thead>
+        <tr>
+          <th />
+          {WEEK_ORDER.map((d) => (
+            <th key={d} style={{ padding: 0 }}>
+              <button
+                type="button" aria-pressed={d === selected} aria-label={WEEK[d].name} onClick={() => onSelect(d)}
+                style={{
+                  width: '100%', padding: '8px 0', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit',
+                  borderBottom: `2px solid ${d === selected ? COLOR : 'transparent'}`,
+                  color: d === selected ? C.textPrimary : d === today ? COLOR : C.textMuted, fontWeight: d === today ? 700 : 400,
+                }}
+              >{WEEK[d].name.slice(0, 2)}</button>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {ROTATION.map((row) => (
+          <tr key={row.label}>
+            <td style={{ padding: '5px 4px 5px 0', color: row.color, fontSize: 11, whiteSpace: 'nowrap' }}>{row.label}</td>
+            {WEEK_ORDER.map((d) => (
+              <td key={d} style={{ textAlign: 'center', color: row.days.includes(d) ? row.color : C.borderStrong }}>
+                {row.days.includes(d) ? '●' : '·'}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
-const ROTATION = {
-  mon: { neck: false, core: true,  legs: false },
-  tue: { neck: true,  core: false, legs: true  },
-  wed: { neck: false, core: true,  legs: false },
-  thu: { neck: true,  core: false, legs: true  },
-  fri: { neck: false, core: true,  legs: false },
-  sat: { neck: true,  core: false, legs: true  },
-  sun: { neck: false, core: true,  legs: false },
-};
+function sessionFor(day, date) {
+  const { gym, evening, elbow, title } = WEEK[day];
+  if (gym) {
+    return [
+      { id: 'warmup', name: 'Warm-up with chin tucks and nerve glides', dose: '10 min' },
+      { id: 'gym', name: `Gym: ${title}`, dose: elbow ? '60 min' : '65 min', how: 'Exercises and weights are in the Gym Tracker' },
+      ...(elbow ? [{ id: 'elbow_block', name: 'Elbow and neck block', dose: '12–15 min', how: 'Also in the Gym Tracker, under the day\'s exercises' }] : []),
+    ];
+  }
+  const cardio = cardioOn(date);
+  return EVENING_SESSIONS[evening ?? 'thu'].map((item) => (item.id === 'cardio'
+    ? { ...item, dose: cardio.session, how: [item.how, cardio.extra].filter(Boolean).join('. ') }
+    : item));
+}
 
-const SCHEDULE = {
-  mon: [
-    { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
-    { id: 'gym',     label: 'Gym — Day 1: Push',                     time: '50 min', cat: 'gym' },
-    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
-    { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
-  ],
-  tue: [
-    { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
-    { id: 'gym',     label: 'Gym — Day 2: Legs',                     time: '50 min', cat: 'gym' },
-    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
-    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
-    { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
-  ],
-  wed: [
-    { id: 'cardio',  label: 'Cardio (recumbent bike)',                time: '20 min', cat: 'cardio' },
-    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
-    { id: 'nerve',   label: 'Full nerve flossing session',            time: '10 min', cat: 'daily' },
-    { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
-    { id: 'stretch', label: 'Pausa activa / stretching',              time: '10 min', cat: 'daily' },
-  ],
-  thu: [
-    { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
-    { id: 'gym',     label: 'Gym — Day 3: Pull',                     time: '50 min', cat: 'gym' },
-    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
-    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
-    { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
-  ],
-  fri: [
-    { id: 'cardio',  label: 'Cardio (recumbent bike)',                time: '20 min', cat: 'cardio' },
-    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
-    { id: 'nerve',   label: 'Full nerve flossing session',            time: '10 min', cat: 'daily' },
-    { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
-    { id: 'stretch', label: 'Pausa activa / stretching',              time: '10 min', cat: 'daily' },
-  ],
-  sat: [
-    { id: 'warmup',  label: 'Warm-up + chin tucks + nerve glides',  time: '10 min', cat: 'prep' },
-    { id: 'gym',     label: 'Gym — Day 4: Push/Pull Hybrid',         time: '50 min', cat: 'gym' },
-    { id: 'neck',    label: 'Physio: Neck / Upper Back',              time: '15 min', cat: 'physio' },
-    { id: 'legs',    label: 'Physio: Legs / Glutes',                  time: '15 min', cat: 'physio' },
-    { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
-  ],
-  sun: [
-    { id: 'core',    label: 'Physio: Core',                           time: '25 min', cat: 'physio' },
-    { id: 'nerve',   label: 'Nerve flossing (gentle)',                time: '5 min',  cat: 'daily' },
-    { id: 'neuro',   label: 'Neurodinamia + movilidad columna',       time: '10 min', cat: 'daily' },
-    { id: 'stretch', label: 'Pausa activa / stretching',              time: '10 min', cat: 'daily' },
-  ],
-};
+// ── Checklists ──────────────────────────────────────────────────────────────
+function Checklist({ items, checks, onToggle }) {
+  return items.map((item) => (
+    <CheckRow
+      key={item.id} name={item.name} detail={item.how} right={item.dose} rightColor={COLOR}
+      checked={onToggle && checks[item.id]} onToggle={onToggle && (() => onToggle(item.id))}
+    />
+  ));
+}
 
-const DAY_TITLES = {
-  mon: 'Gym Push',
-  tue: 'Gym Legs',
-  wed: 'Cardio + Recovery',
-  thu: 'Gym Pull',
-  fri: 'Cardio + Recovery',
-  sat: 'Gym Hybrid',
-  sun: 'Rest + Maintenance',
-};
+function DailySet({ set, checks, onToggle, startOpen }) {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <Card title={`${set.title}, ${set.minutes} min`} color={COLOR} collapsible expanded={open} onToggle={() => setOpen(!open)}
+      action={<Count done={set.items.filter((item) => checks[item.id]).length} total={set.items.length} />}>
+      <P style={{ fontSize: 13 }}>{set.note}</P>
+      <Checklist items={set.items} checks={checks} onToggle={onToggle} />
+    </Card>
+  );
+}
 
-const CAT_COLORS = {
-  prep:    '#2563eb',
-  gym:     '#2563eb',
-  cardio:  '#7c3aed',
-  physio:  COLOR,
-  daily:   C.textMuted,
-};
-
-function todayKey() { return JS_DAY_TO_KEY[new Date().getDay()]; }
-function todayDate() { return new Date().toISOString().slice(0, 10); }
-
-// ── Must-do exercises ───────────────────────────────────────────────────────
-const MUSTS = [
-  { name: 'Chin tucks',               detail: 'Hold 5s × 10. Also 3-5 between EVERY gym set' },
-  { name: 'Radial nerve glide (left)', detail: 'Gentle oscillations × 8. Stop if pain increases' },
-  { name: 'Ulnar nerve glide (left)',  detail: 'Gentle oscillations × 8. Stop if pain increases' },
-];
-
-// ── Notes sections ──────────────────────────────────────────────────────────
-const SECTIONS = [
-  { key: 'neck',  title: 'Neck / Upper Back',  icon: '🦴' },
-  { key: 'core',  title: 'Core',               icon: '🫁' },
-  { key: 'legs',  title: 'Legs / Glutes',       icon: '🦵' },
+// ── Notes ───────────────────────────────────────────────────────────────────
+const NOTE_SECTIONS = [
+  { key: 'elbow', title: '💪  Elbow / Hands' },
+  { key: 'neck',  title: '🦴  Neck / Upper Back' },
+  { key: 'core',  title: '🫁  Core' },
+  { key: 'legs',  title: '🦵  Legs / Glutes' },
 ];
 
 const inputStyle = {
@@ -131,135 +116,14 @@ function smallBtn(color) {
   };
 }
 
-// ── Rotation diagram ────────────────────────────────────────────────────────
-function RotationDiagram({ selectedDay, onSelectDay }) {
-  const today = todayKey();
-  const categories = [
-    { key: 'neck', label: 'Neck/Back', color: '#ea580c' },
-    { key: 'core', label: 'Core',      color: '#7c3aed' },
-    { key: 'legs', label: 'Legs/Glt',  color: '#16a34a' },
-  ];
-
-  return (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontFamily: MONO }}>
-        <thead>
-          <tr>
-            <th style={{ padding: '6px 4px', color: C.textMuted, textAlign: 'left', fontWeight: 400 }}></th>
-            {DAYS_OF_WEEK.map(d => (
-              <th
-                key={d.key}
-                onClick={() => onSelectDay(d.key)}
-                style={{
-                  padding: '6px 2px', textAlign: 'center', cursor: 'pointer',
-                  color: d.key === selectedDay ? C.textPrimary : d.key === today ? COLOR : C.textMuted,
-                  fontWeight: d.key === today ? 700 : 400,
-                  borderBottom: d.key === selectedDay ? `2px solid ${COLOR}` : '2px solid transparent',
-                }}
-              >{d.short}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map(cat => (
-            <tr key={cat.key}>
-              <td style={{ padding: '5px 4px', color: cat.color, fontSize: 11, whiteSpace: 'nowrap' }}>{cat.label}</td>
-              {DAYS_OF_WEEK.map(d => (
-                <td key={d.key} style={{ padding: '5px 2px', textAlign: 'center' }}>
-                  {ROTATION[d.key][cat.key]
-                    ? <span style={{ color: cat.color }}>●</span>
-                    : <span style={{ color: C.divider }}>·</span>}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div style={{ fontSize: 10, color: C.textMuted, fontFamily: MONO, marginTop: 8 }}>
-        + Nerve flossing & neurodinamia: EVERY DAY &nbsp;·&nbsp; Pausa activa: every hour when sitting
-      </div>
-    </div>
-  );
-}
-
-// ── Daily checklist ─────────────────────────────────────────────────────────
-function DailyChecklist({ dayKey, checklist, onToggle }) {
-  const items = SCHEDULE[dayKey] || [];
-  const dateStr = todayDate();
-  const todayChecks = checklist[dateStr] || {};
-  const isToday = dayKey === todayKey();
-  const dayLabel = DAYS_OF_WEEK.find(d => d.key === dayKey)?.label;
-  const totalMin = items.reduce((sum, it) => sum + parseInt(it.time), 0);
-  const doneCount = items.filter(it => todayChecks[it.id]).length;
-
-  return (
-    <Card
-      title={`${dayLabel} — ${DAY_TITLES[dayKey]}`}
-      color={COLOR}
-      action={isToday && doneCount > 0 && (
-        <span style={{ fontSize: 11, fontFamily: MONO, color: doneCount === items.length ? '#16a34a' : C.textMuted }}>
-          {doneCount}/{items.length}
-        </span>
-      )}
-    >
-      <div style={{ fontSize: 11, fontFamily: MONO, color: C.textMuted, marginBottom: 10 }}>
-        ~{totalMin} min total
-      </div>
-      {items.map(item => {
-        const done = isToday && todayChecks[item.id];
-        return (
-          <div
-            key={item.id}
-            onClick={isToday ? () => onToggle(item.id) : undefined}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 10,
-              padding: '9px 0', borderBottom: `1px solid ${C.divider}`,
-              cursor: isToday ? 'pointer' : 'default',
-              opacity: done ? 0.45 : 1, transition: 'opacity 0.15s',
-            }}
-          >
-            {isToday && (
-              <div style={{
-                width: 20, height: 20, borderRadius: 3, flexShrink: 0,
-                border: `1.5px solid ${done ? '#16a34a' : C.inputBorder}`,
-                background: done ? '#16a34a14' : 'transparent',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 12, color: '#16a34a',
-              }}>
-                {done ? '✓' : ''}
-              </div>
-            )}
-            <div style={{ flex: 1 }}>
-              <span style={{
-                fontSize: 13, color: done ? C.textMuted : C.textPrimary,
-                textDecoration: done ? 'line-through' : 'none',
-              }}>{item.label}</span>
-            </div>
-            <span style={{
-              fontSize: 11, fontFamily: MONO,
-              color: CAT_COLORS[item.cat] || C.textMuted,
-              flexShrink: 0,
-            }}>{item.time}</span>
-          </div>
-        );
-      })}
-      {!isToday && (
-        <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 10 }}>
-          Checkboxes available on the current day only
-        </div>
-      )}
-    </Card>
-  );
-}
-
-// ── Note item ───────────────────────────────────────────────────────────────
 function NoteItem({ note, onSave, onRemove }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note.text);
 
+  const edit = () => { setDraft(note.text); setEditing(true); };
   const save = () => {
     const trimmed = draft.trim();
-    if (trimmed) { onSave(trimmed); }
+    if (trimmed) onSave(trimmed);
     setEditing(false);
   };
 
@@ -274,8 +138,8 @@ function NoteItem({ note, onSave, onRemove }) {
           style={{ ...inputStyle, resize: 'vertical', minHeight: 40 }}
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-          <button onClick={save} style={smallBtn('#16a34a')}>✓</button>
-          <button onClick={() => setEditing(false)} style={smallBtn(C.textMuted)}>✕</button>
+          <button onClick={save} style={smallBtn('#16a34a')} title="Save">✓</button>
+          <button onClick={() => setEditing(false)} style={smallBtn(C.textMuted)} title="Cancel">✕</button>
         </div>
       </div>
     );
@@ -287,52 +151,42 @@ function NoteItem({ note, onSave, onRemove }) {
       padding: '8px 0', borderBottom: `1px solid ${C.divider}`,
     }}>
       <div
-        onClick={() => { setDraft(note.text); setEditing(true); }}
-        style={{ flex: 1, fontSize: 13, color: C.textSecondary, cursor: 'pointer', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}
+        onClick={edit}
+        style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontSize: 13, color: C.textSecondary, cursor: 'pointer', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}
       >
         {note.text}
       </div>
       <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-        <button onClick={() => { setDraft(note.text); setEditing(true); }} style={smallBtn('#2563eb')} title="Edit">✎</button>
-        <button onClick={onRemove} style={smallBtn('#dc2626')} title="Remove">−</button>
+        <button onClick={edit} style={smallBtn('#2563eb')} title="Edit">✎</button>
+        <button onClick={() => { if (window.confirm('Delete this note?')) onRemove(); }} style={smallBtn('#dc2626')} title="Delete">−</button>
       </div>
     </div>
   );
 }
 
-// ── Notes section ───────────────────────────────────────────────────────────
-function NotesSection({ sectionKey, icon, title, notes, onUpdate }) {
+function NotesSection({ title, notes = [], onChange }) {
   const [input, setInput] = useState('');
-  const items = notes || [];
 
   const addNote = () => {
     const trimmed = input.trim();
     if (!trimmed) return;
-    onUpdate([...items, { id: uid(), text: trimmed }]);
+    onChange((items) => [...items, { id: uid(), text: trimmed }]);
     setInput('');
   };
 
-  const saveNote = (id, newText) => {
-    onUpdate(items.map(n => n.id === id ? { ...n, text: newText } : n));
-  };
-
-  const removeNote = (id) => {
-    onUpdate(items.filter(n => n.id !== id));
-  };
-
   return (
-    <Card title={`${icon}  ${title}`} color={COLOR}>
-      {items.length === 0 && (
+    <Card title={title} color={COLOR}>
+      {notes.length === 0 && (
         <div style={{ fontSize: 13, color: C.textMuted, fontFamily: MONO, padding: '4px 0 8px' }}>
-          No notes yet — add exercises, observations, or physio instructions below.
+          No notes yet. Add exercises, observations or physio instructions below.
         </div>
       )}
-      {items.map(note => (
+      {notes.map(note => (
         <NoteItem
           key={note.id}
           note={note}
-          onSave={(text) => saveNote(note.id, text)}
-          onRemove={() => removeNote(note.id)}
+          onSave={(text) => onChange((items) => items.map(n => (n.id === note.id ? { ...n, text } : n)))}
+          onRemove={() => onChange((items) => items.filter(n => n.id !== note.id))}
         />
       ))}
       <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
@@ -359,64 +213,72 @@ function NotesSection({ sectionKey, icon, title, notes, onUpdate }) {
   );
 }
 
+// The list the user typed in until 20 August, which an earlier update of the app had hidden
+function EarlierList() {
+  const [program] = useCloudSync('physioProgram');
+  const [open, setOpen] = useState(false);
+  const rows = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].filter((day) => program[day]?.length).map((day) => [
+    day[0].toUpperCase() + day.slice(1),
+    program[day].map((ex) => <div key={ex.id}>{ex.name}, {ex.sets} × {ex.reps}{ex.description && `. ${ex.description}`}</div>),
+  ]);
+  if (!rows.length) return null;
+  return (
+    <Card title="Your physio list until 20 August" color="#6b7280" collapsible expanded={open} onToggle={() => setOpen(!open)}>
+      <Facts rows={rows} width={36} />
+    </Card>
+  );
+}
+
 // ── Main component ──────────────────────────────────────────────────────────
 export default function PhysioTracker() {
-  const [physioNotes, setPhysioNotes] = useCloudSync('physioNotes', {});
-  const [checklist, setChecklist] = useCloudSync('physioChecklist', {});
-  const [selectedDay, setSelectedDay] = useState(todayKey);
-
-  const updateSection = (key, items) => {
-    setPhysioNotes(prev => ({ ...prev, [key]: items }));
-  };
-
-  const toggleItem = (itemId) => {
-    const dateStr = todayDate();
-    setChecklist(prev => {
-      const dayChecks = prev[dateStr] || {};
-      return { ...prev, [dateStr]: { ...dayChecks, [itemId]: !dayChecks[itemId] } };
-    });
-  };
+  const date = useToday();
+  const today = weekday(date);
+  const [physioNotes, setPhysioNotes] = useCloudSync('physioNotes');
+  const [checks, toggle] = useDayChecks('physioChecklist', date);
+  const [picked, setPicked] = useState(null); // a weekday, or null for today
+  const [morning] = useState(() => new Date().getHours() < 14);
+  const day = picked ?? today;
+  const session = sessionFor(day, date);
 
   return (
     <>
-      {/* Physio rotation diagram */}
-      <Card title="Weekly Physio Rotation" color={COLOR}>
-        <P style={{ marginBottom: 12 }}>Physio categories alternate daily. Tap a day to see its full schedule below.</P>
-        <RotationDiagram selectedDay={selectedDay} onSelectDay={setSelectedDay} />
+      <Card title="Your week" color={COLOR}>
+        <RotationTable today={today} selected={day} onSelect={setPicked} />
+        <P style={{ fontSize: 13, margin: '12px 0 0' }}>Hands, nerves and stretches are daily, in the morning and evening sets. The elbow always gets a day off between blocks.</P>
       </Card>
 
-      {/* Daily schedule with checklist */}
-      <DailyChecklist
-        dayKey={selectedDay}
-        checklist={checklist}
-        onToggle={toggleItem}
-      />
+      <Card title={`${WEEK[day].name}: ${WEEK[day].title}`} color={COLOR} action={day === today && (
+        <Count done={session.filter((item) => checks[item.id]).length} total={session.length} />
+      )}>
+        <Checklist items={session} checks={checks} onToggle={day === today ? toggle : undefined} />
+        {day !== today && <P style={{ fontSize: 12, margin: '10px 0 0' }}>You can tick this off on {WEEK[day].name}.</P>}
+      </Card>
 
-      {/* Must-do exercises */}
-      <Card title="Must-Do (Every Day)" color={COLOR}>
-        <P style={{ marginBottom: 8 }}>Non-negotiable — do these daily, including gym days.</P>
-        {MUSTS.map((m, i) => (
-          <div key={i} style={{
-            padding: '10px 0',
-            borderBottom: i < MUSTS.length - 1 ? `1px solid ${C.divider}` : 'none',
-          }}>
-            <div style={{ fontSize: 14, color: C.textPrimary, fontWeight: 500 }}>{m.name}</div>
-            <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>{m.detail}</div>
+      <DailySet set={MORNING_SET} checks={checks} onToggle={toggle} startOpen={morning} />
+      <DailySet set={EVENING_SET} checks={checks} onToggle={toggle} startOpen={!morning} />
+
+      <Card title="Every hour of sitting, 60–90 seconds" color={COLOR}>
+        {BREAKS.map(([name, what]) => (
+          <div key={name} style={{ display: 'flex', gap: 10, padding: '7px 0', borderBottom: `1px solid ${C.divider}`, fontSize: 13 }}>
+            <strong style={{ color: COLOR }}>{name}</strong><span style={{ color: C.textSecondary }}>{what}</span>
           </div>
         ))}
+        <P style={{ fontSize: 13, margin: '12px 0 0' }}>Rotate them. At the keyboard: wrists straight and floating, forearms supported, screen at eye level. That is when your fingers tingle.</P>
       </Card>
 
-      {/* Notes sections */}
-      {SECTIONS.map(s => (
+      <PainRule color={COLOR} />
+
+      <Card title="At the clinic" color={COLOR}>
+        <P style={{ margin: 0 }}>From the doctor's note: currents and heat for the left elbow, muscle release for forearms, neck and trapezius, and maybe needle electrolysis or shockwave. Book it on a Tuesday or Friday, where it replaces the evening session. Nobody should press on the palm side of your wrists.</P>
+      </Card>
+
+      {NOTE_SECTIONS.map(({ key, title }) => (
         <NotesSection
-          key={s.key}
-          sectionKey={s.key}
-          icon={s.icon}
-          title={s.title}
-          notes={physioNotes[s.key]}
-          onUpdate={(items) => updateSection(s.key, items)}
+          key={key} title={title} notes={physioNotes[key]}
+          onChange={(update) => setPhysioNotes(prev => ({ ...prev, [key]: update(prev[key] ?? []) }))}
         />
       ))}
+      <EarlierList />
     </>
   );
 }

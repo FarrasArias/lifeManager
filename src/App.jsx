@@ -2,12 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 import { useAuth } from './contexts/AuthContext';
+import { sendUnsentChanges } from './hooks/useCloudSync';
 import { NAV_GROUPS, FONT, MONO } from './constants/sections';
 import { C } from './constants/colors';
 import Overview from './sections/Overview';
 import Ailments from './sections/Ailments';
 import GymTracker from './sections/GymTracker';
 import PainTracker from './sections/PainTracker';
+import FoodPlan from './sections/FoodPlan';
 import GrocerySection from './sections/GrocerySection';
 import PhysioTracker from './sections/PhysioTracker';
 import SupplementTracker from './sections/SupplementTracker';
@@ -257,6 +259,10 @@ export default function App() {
   const { user, loading } = useAuth();
   const [active, setActive] = useState('overview');
 
+  useEffect(() => {
+    if (user) sendUnsentChanges(user.uid);
+  }, [user]);
+
   if (loading) return <Spinner />;
   if (!user) return <Login />;
 
@@ -297,6 +303,7 @@ export default function App() {
         {active === 'pain'      && <PainTracker />}
         {active === 'ailments'  && <Ailments />}
         {active === 'gym'       && <GymTracker />}
+        {active === 'food'      && <FoodPlan />}
         {active === 'grocery'   && <GrocerySection />}
         {active === 'physio'    && <PhysioTracker />}
         {active === 'supps'     && <SupplementTracker />}

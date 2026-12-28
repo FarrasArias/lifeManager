@@ -73,3 +73,71 @@ export function Btn({ onClick, children, style, disabled }) {
     >{children}</button>
   );
 }
+
+export function CheckBox({ checked }) {
+  return (
+    <div style={{
+      width: 22, height: 22, borderRadius: 3, flexShrink: 0, marginTop: 1, boxSizing: 'border-box',
+      border: `1.5px solid ${checked ? C.checkGreen : C.inputBorder}`,
+      background: checked ? C.checkBg : 'transparent',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontSize: 13, color: C.checkGreen,
+    }}>{checked ? '✓' : ''}</div>
+  );
+}
+
+// One thing to tick off. The whole row is the button. Without onToggle it is only text.
+export function CheckRow({ checked, onToggle, name, detail, right, rightColor = C.textMuted, children }) {
+  return (
+    <button
+      type="button" role="checkbox" aria-checked={!!checked} disabled={!onToggle} onClick={onToggle}
+      style={{
+        display: 'flex', gap: 10, alignItems: 'flex-start', width: '100%', textAlign: 'left',
+        padding: '10px 0', background: 'none', border: 'none', borderBottom: `1px solid ${C.divider}`,
+        font: 'inherit', lineHeight: 1.5, color: C.textPrimary, cursor: onToggle ? 'pointer' : 'default',
+        opacity: checked ? 0.45 : 1, transition: 'opacity 0.15s',
+      }}
+    >
+      {onToggle && <CheckBox checked={checked} />}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+          <span style={{ fontSize: 14, fontWeight: 500, textDecoration: checked ? 'line-through' : 'none' }}>{name}</span>
+          {right && <span style={{ fontSize: 11, fontFamily: MONO, color: rightColor, textAlign: 'right', maxWidth: '45%' }}>{right}</span>}
+        </div>
+        {detail && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{detail}</div>}
+        {children}
+      </div>
+    </button>
+  );
+}
+
+export function SmallBtn({ onClick, children, title }) {
+  return (
+    <button
+      type="button" onClick={onClick} title={title}
+      style={{
+        background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
+        padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer', whiteSpace: 'nowrap',
+      }}
+    >{children}</button>
+  );
+}
+
+// "3/8", green when everything is done
+export function Count({ done, total }) {
+  return (
+    <span style={{ fontSize: 11, fontFamily: MONO, color: done === total ? C.checkGreen : C.textMuted }}>
+      {done}/{total}
+    </span>
+  );
+}
+
+// Rows of label and text, for facts and small tables
+export function Facts({ rows, color = C.textPrimary, width = 96 }) {
+  return rows.map(([label, text]) => (
+    <div key={label} style={{ display: 'flex', gap: 10, padding: '7px 0', borderBottom: `1px solid ${C.divider}`, fontSize: 13, lineHeight: 1.5 }}>
+      <span style={{ width, flexShrink: 0, fontWeight: 600, color }}>{label}</span>
+      <span style={{ color: C.textSecondary, minWidth: 0 }}>{text}</span>
+    </div>
+  ));
+}

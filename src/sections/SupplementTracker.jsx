@@ -1,148 +1,90 @@
-import { useCloudSync } from '../hooks/useCloudSync';
-import { Card, P } from '../components/shared';
-import { MONO } from '../constants/sections';
-import { C } from '../constants/colors';
+import { Card, CheckRow, Count, P, SmallBtn, Ul, Li } from '../components/shared';
+import { useDayChecks } from '../hooks/useDayChecks';
+import { useToday } from '../hooks/useToday';
 
 const COLOR = '#7c3aed';
 
-function todayDate() { return new Date().toISOString().slice(0, 10); }
-
+// Ticks are saved by date under these ids: only ever add
 const SCHEDULE = [
   {
-    time: '☀️ Morning (with breakfast)',
+    time: '☀️ Breakfast',
     items: [
-      { id: 'omega3',  name: 'Omega-3 (NutraSea HP)',     dose: '2 softgels',  why: 'Disc inflammation (Modic 1) — EPA fights endplate inflammation + nerve myelin repair' },
-      { id: 'vitd',    name: 'Vitamin D3',                 dose: '2,500 IU',    why: 'Bone health — disc repair, vertebral strength. Deficiency worsens Modic changes' },
-      { id: 'k2',      name: 'Vitamin K2 MK-7 (Naka)',     dose: '100mcg',      why: 'Calcium → bones — directs calcium to vertebrae/facet joints, not arteries. Partners with D3' },
-      { id: 'creat',   name: 'Creatine',                   dose: '5g (scoop)',  why: 'Muscle rebuilding — MRI showed thinned paraspinals + psoas with fatty infiltration' },
+      { id: 'creat',  name: 'Creatine',              dose: '5 g',        why: 'Keep. The best supported one you take, for strength and muscle' },
+      { id: 'vitd',   name: 'Vitamin D3',            dose: '2,500 IU',   why: 'Keep for the winter. For bone, and below the 4,000 IU daily limit' },
+      { id: 'k2',     name: 'Vitamin K2 MK-7 (Naka)', dose: '100 mcg',   why: 'Goes with the D3. Little direct proof, no known problem at this dose' },
+      { id: 'omega3', name: 'Omega-3 (NutraSea HP)', dose: '2 softgels or fewer', why: 'The dose that does not wake up the reflux. General health: no study shows it changes Modic' },
     ],
   },
   {
-    time: '🕐 Mid-morning (empty stomach)',
+    time: '🕐 Mid-morning, two hours after breakfast',
     items: [
-      { id: 'ala',     name: 'Alpha Lipoic Acid',          dose: '600mg',       why: 'Nerve repair (left arm) — improves blood flow to compressed nerves. Studied for radiculopathy' },
-      { id: 'b12',     name: 'B12 methylcobalamin',         dose: '1,000mcg',    why: 'Nerve myelin (left arm + lumbar) — repairs insulation around damaged nerves. Radial/ulnar + root contact' },
+      { id: 'ala',    name: 'Alpha Lipoic Acid',     dose: '600 mg',     why: 'Keep for now. A small trial in carpal tunnel found better nerve tests' },
+      { id: 'b12',    name: 'B12 methylcobalamin',   dose: '1,000 mcg',  why: 'Nerves need it. Extra helps when you are low, so ask for it in your next blood test' },
     ],
   },
   {
-    time: '🍽️ With dinner',
+    time: '🏋️ After training',
     items: [
-      { id: 'curc',    name: 'Curcumin + piperine',         dose: '500mg',       why: 'Joint inflammation (facet joints) — blocks NF-κB pathway. Targets facet hypertrophy + synovitis' },
+      { id: 'whey',   name: 'Whey protein',          dose: '25–30 g',    why: 'Food by another name. It makes 145–165 g of protein a day easier' },
+    ],
+  },
+  {
+    time: '🌾 About 16:00',
+    items: [
+      { id: 'psyllium', name: 'Psyllium husk, plain', dose: 'see below', why: 'Fibre. Two hours or more away from every pill, because it can hold them back' },
+    ],
+  },
+  {
+    time: '🍽️ Dinner',
+    items: [
+      { id: 'curc',   name: 'Curcumin + piperine',   dose: '500 mg',     why: 'The first one to drop. Rare but serious liver injury is documented, some with black pepper. Stop with dark urine, yellow eyes or itching, and mention it at your next blood test' },
     ],
   },
   {
     time: '🌙 Before bed',
     items: [
-      { id: 'mag',     name: 'Magnesium glycinate',         dose: '300-400mg',   why: 'Muscle relaxation + sleep — reduces spasms in paraspinal muscles. Helps pregabalin work better' },
-      { id: 'preg',    name: 'Pregabalin',                  dose: 'As prescribed', why: 'Nerve pain management — dampens pain signals from compressed/irritated nerves' },
-    ],
-  },
-  {
-    time: '🏋️ Post-workout (gym days)',
-    items: [
-      { id: 'whey',    name: 'Whey protein',                dose: '25-40g',      why: 'Muscle repair — rebuilding paraspinals + psoas. Aim 1.6-2.2g/kg bodyweight total daily' },
+      { id: 'mag',    name: 'Magnesium glycinate',   dose: '350 mg at most', why: 'Keep. 350 mg of actual magnesium is the limit for supplements, so check the label' },
+      { id: 'preg',   name: 'Pregabalin',            dose: 'as prescribed', why: 'No alcohol with it. Never stop it suddenly, only change it with your doctor' },
     ],
   },
 ];
 
-const ALL_IDS = SCHEDULE.flatMap(g => g.items.map(i => i.id));
+const ALL_IDS = SCHEDULE.flatMap((group) => group.items.map((item) => item.id));
 
 export default function SupplementTracker() {
-  const [checks, setChecks] = useCloudSync('supplementChecks', {});
-
-  const dateStr = todayDate();
-  const todayChecks = checks[dateStr] || {};
-  const doneCount = ALL_IDS.filter(id => todayChecks[id]).length;
-
-  const toggle = (id) => {
-    setChecks(prev => {
-      const day = prev[dateStr] || {};
-      return { ...prev, [dateStr]: { ...day, [id]: !day[id] } };
-    });
-  };
-
-  const clearAll = () => {
-    setChecks(prev => ({ ...prev, [dateStr]: {} }));
-  };
+  const today = useToday();
+  const [checks, toggle, clear] = useDayChecks('supplementChecks', today);
 
   return (
     <>
       <Card title="Daily Supplements" color={COLOR} action={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{
-            fontSize: 11, fontFamily: MONO,
-            color: doneCount === ALL_IDS.length ? '#16a34a' : C.textMuted,
-          }}>
-            {doneCount}/{ALL_IDS.length}
-          </span>
-          <button
-            onClick={clearAll}
-            style={{
-              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
-              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
-            }}
-          >clear all</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Count done={ALL_IDS.filter((id) => checks[id]).length} total={ALL_IDS.length} />
+          <SmallBtn onClick={clear}>clear all</SmallBtn>
         </div>
       }>
-        <P>Tap each supplement as you take it. Resets daily. Every item maps to something on your MRI or nerve symptoms.</P>
+        <P style={{ margin: 0 }}>Tap each one as you take it. Resets daily. None of these has been shown to change Modic on a scan: they support muscle, bone and nerves.</P>
       </Card>
 
-      {SCHEDULE.map(group => (
+      {SCHEDULE.map((group) => (
         <Card key={group.time} title={group.time} color={COLOR}>
-          {group.items.map((item, i) => {
-            const done = todayChecks[item.id];
-            return (
-              <div
-                key={item.id}
-                onClick={() => toggle(item.id)}
-                style={{
-                  display: 'flex', gap: 10, alignItems: 'flex-start',
-                  padding: '10px 0',
-                  borderBottom: i < group.items.length - 1 ? `1px solid ${C.divider}` : 'none',
-                  cursor: 'pointer', opacity: done ? 0.45 : 1,
-                  transition: 'opacity 0.15s',
-                }}
-              >
-                <div style={{
-                  width: 22, height: 22, borderRadius: 3, flexShrink: 0, marginTop: 1,
-                  border: `1.5px solid ${done ? '#16a34a' : C.inputBorder}`,
-                  background: done ? '#16a34a14' : 'transparent',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 13, color: '#16a34a',
-                }}>
-                  {done ? '✓' : ''}
-                </div>
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{
-                    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-                    gap: 8, flexWrap: 'wrap',
-                  }}>
-                    <span style={{
-                      fontSize: 14, color: C.textPrimary, fontWeight: 500,
-                      textDecoration: done ? 'line-through' : 'none',
-                    }}>
-                      {item.name}
-                    </span>
-                    <span style={{
-                      fontSize: 11, fontFamily: MONO, color: COLOR,
-                      flexShrink: 0,
-                    }}>
-                      {item.dose}
-                    </span>
-                  </div>
-                  <div style={{
-                    fontSize: 11, color: C.textMuted, fontFamily: MONO,
-                    marginTop: 3, lineHeight: 1.4,
-                  }}>
-                    🎯 {item.why}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {group.items.map((item) => (
+            <CheckRow
+              key={item.id} checked={checks[item.id]} onToggle={() => toggle(item.id)}
+              name={item.name} right={item.dose} rightColor={COLOR} detail={item.why}
+            />
+          ))}
         </Card>
       ))}
+
+      <Card title="How to take psyllium" color={COLOR}>
+        <Ul>
+          <Li><strong>Dose:</strong> 3–4 g once a day in week 1, 7 g in weeks 2–3, then up to 10 g if your stomach is happy. Weigh it once: whole husk is much fluffier than powder.</Li>
+          <Li><strong>Water:</strong> stir into 300 ml, drink it straight away, then another glass. Never dry, never in yogurt or oats, no capsules.</Li>
+          <Li><strong>Timing:</strong> 16:00 is two hours or more from every pill you take, and hours before you lie down.</Li>
+          <Li><strong>Stop and ask your doctor</strong> if food, pills or the psyllium itself ever feel stuck in your throat or chest.</Li>
+        </Ul>
+      </Card>
     </>
   );
 }

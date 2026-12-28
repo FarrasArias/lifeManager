@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, P, Ul, Li, SectionTitle } from '../components/shared';
+import { Card, P, Ul, Li } from '../components/shared';
 import { MONO } from '../constants/sections';
 import { C } from '../constants/colors';
 
@@ -10,7 +10,7 @@ const PRE_WARMUP = [
   { name: 'Shoulder rolls', detail: '10 forward, 10 backward — loosen upper traps before holding the instrument', time: '30s' },
   { name: 'Wrist circles', detail: '10 each direction, each hand — mobilize wrist joint gently', time: '30s' },
   { name: 'Finger extensions', detail: 'Spread all fingers wide, hold 3s, release. 10 reps — counteracts flexor dominance from gripping', time: '20s' },
-  { name: 'Prayer stretch + reverse prayer', detail: 'Palms together in front of chest, press down gently (10s). Then backs of hands together, press up (10s) — wrist flexor/extensor balance', time: '20s' },
+  { name: 'Tendon glides', detail: '5 each hand: straight, hook, full fist, tabletop, flat fist. No reverse prayer stretch: it holds the wrists fully bent and squeezes the median nerve', time: '30s' },
   { name: 'Spider walk on fretboard', detail: 'Chromatic 1-2-3-4 on each string, slow. Focus on minimal pressure — just enough to sound the note. Both hands relaxed', time: '1.5 min' },
 ];
 
@@ -26,68 +26,7 @@ const POST_COOLDOWN = [
   { name: 'Finger extension stretch', detail: 'Spread fingers, hold 10s. Then pull each finger back gently, 5s each' },
   { name: 'Neck stretches', detail: 'Ear to shoulder, hold 10s each side. No forcing — just gravity' },
   { name: 'Chin tucks', detail: '5 reps, 5s hold — final cervical reset' },
-  { name: 'Forearm massage', detail: 'Use thumb of opposite hand to massage inner forearm (flexors) for 30s each side. Release any tension' },
-];
-
-// Starting date: Monday Sep 1, 2026
-const PHASES = [
-  {
-    phase: 'Week 1–2',
-    dates: 'Sep 1 – Sep 14',
-    label: 'Reintroduction',
-    color: '#16a34a',
-    changes: [
-      '10–15 minutes per session, 3–4x per week',
-      'Open chords only (C, G, Am, Em, D) — no barre chords',
-      'Easy fingerpicking patterns (Travis picking, arpeggios)',
-      'Focus on posture setup — classical position, spine neutral',
-      'Warm-up + cool-down every session (see exercises below)',
-      'Monitor: ANY tingling/numbness in left arm → stop immediately',
-    ],
-    schedule: '✅ Starting Sep 1',
-  },
-  {
-    phase: 'Week 3–4',
-    dates: 'Sep 15 – Sep 28',
-    label: 'Building Duration',
-    color: '#2563eb',
-    changes: [
-      'Extend to 15–20 minutes per session',
-      'Add chord transitions (songs with 3-4 chords)',
-      'Start simple strumming patterns',
-      'Add 15-min mid-session break (stand, stretch, chin tucks)',
-      'Begin basic scales (pentatonic) — slow, relaxed grip',
-    ],
-    schedule: '🔲 Extend session time, add break routine',
-  },
-  {
-    phase: 'Week 5–8',
-    dates: 'Sep 29 – Oct 26',
-    label: 'Technique Expansion',
-    color: '#d97706',
-    changes: [
-      'Extend to 20–25 minutes per session',
-      'Introduce barre chords (F, Bm) — monitor left hand grip pressure',
-      'If barre chords cause tingling: drop them, work on partial barres instead',
-      'Can add a second daily session (morning + evening), keep each one short',
-      'Start working on songs you actually want to play',
-    ],
-    schedule: '🔲 Add barre chords if nerve tolerates',
-  },
-  {
-    phase: 'Month 3+',
-    dates: 'Oct 27 onward',
-    label: 'Normal Playing',
-    color: '#7c3aed',
-    changes: [
-      '30–45 minute sessions, posture permitting',
-      'Take a 30-second break every 15 min (stand, shoulder rolls, chin tuck)',
-      'Full technique range — barre chords, fingerpicking, scales, songs',
-      'By now you know which positions bother your spine and which don\'t',
-      'Drums become an option once Modic converts to Type 2 (12-24 months)',
-    ],
-    schedule: '🔲 Full playing unlocked',
-  },
+  { name: 'Forearm massage', detail: 'Thumb of the other hand on the meaty part of the forearm, 30s each side. Stay away from the wrist' },
 ];
 
 export default function GuitarSection() {
@@ -95,9 +34,9 @@ export default function GuitarSection() {
 
   return (
     <>
-      <Card title="Guitar Restart Guide" color={COLOR}>
-        <P><strong>Why guitar is good for you specifically:</strong> Guitar is one of the best activities for your anxiety — focused attention on a non-threatening skill, bilateral hand coordination, and musical expression all activate parasympathetic pathways. It's basically moving meditation. Combined with your breath focus practice, this can meaningfully accelerate HR and cortisol improvements.</P>
-        <P><strong>Why not drums (yet):</strong> Every drum hit transmits axial vibration through stick → wrist → arm → shoulder → spine. For Modic Type 1 with active inflammation, that's repeated micro-aggression to exactly the tissue you're trying to calm. Guitar has zero impact vibration. Once your Modic converts to Type 2 (12-24 months), drums become safe.</P>
+      <Card title="Guitar Guide" color={COLOR}>
+        <P><strong>Why guitar is good for you:</strong> full attention on something you enjoy is a good way to switch off, close to what your breathing practice does. The limit is the left elbow and the hand nerves, so short and relaxed wins.</P>
+        <P><strong>Why not drums (yet):</strong> thousands of small grips and wrist movements are the last thing your elbow tendon needs now. No study links drumming to Modic changes, so for your back this is caution and not a rule. Ask again when the elbow is calm and the repeat MRI is done (July to October 2027).</P>
 
         <div style={{
           background: `${COLOR}0a`, border: `1px solid ${COLOR}22`, borderRadius: 4,
@@ -107,6 +46,7 @@ export default function GuitarSection() {
             KEY RULES
           </div>
           <div style={{ fontSize: 13, color: C.textSecondary, lineHeight: 1.6 }}>
+            🟢 Strap on the left forearm, wrists as straight as you can<br />
             🔴 Pain above 3/10 in neck, low back, or arm = stop<br />
             🔴 Tingling or numbness in left hand/arm = stop immediately, do nerve flossing<br />
             🟡 Mild stiffness next morning = OK (stabilizers worked). Actual pain = overdid it<br />
@@ -163,7 +103,7 @@ export default function GuitarSection() {
         ))}
       </Card>
 
-      <Card title="⏸ Mid-Session Break (every 15 min)" color={COLOR}>
+      <Card title="⏸ Break at about 10 minutes" color={COLOR}>
         <P>Set a timer. When it goes off, put the guitar down and do this 30-second routine:</P>
         {MID_BREAK.map((ex, i) => (
           <div key={i} style={{
@@ -200,7 +140,7 @@ export default function GuitarSection() {
           {[
             { sign: 'Tingling/numbness in left hand or arm', action: 'Stop immediately. Do radial + ulnar nerve glides. Try again tomorrow. If it persists across 3 sessions, that technique/position is too much for now.' },
             { sign: 'Pain above 3/10 in neck or low back', action: 'Stop. Check your posture — are you hunching? Is your head jutting forward? If pain persists with good posture, session was too long.' },
-            { sign: 'Cold sensation in left hand', action: 'Stop, warm the hand, do nerve flossing. This is a vascular/nerve compression signal.' },
+            { sign: 'Cold sensation in left hand', action: 'Stop and loosen the strap first. Warm the hand, then do the nerve glides.' },
             { sign: 'Wrist pain in fretting hand', action: 'Check wrist angle — should be as straight as possible. Reduce grip pressure. If pain continues, you\'re pressing too hard or the action is too high (guitar setup issue).' },
             { sign: 'Shoulder/upper trap tightness', action: 'Normal in first 2 weeks. Do shoulder rolls mid-session. If it doesn\'t improve, check guitar position (may need a footrest to raise the guitar angle).' },
           ].map((item, i) => (
@@ -215,50 +155,13 @@ export default function GuitarSection() {
         </div>
       </Card>
 
-      {/* ── Progression Calendar ─────────────────────────────────────────────── */}
-      <Card title="📅 Progression Calendar" color={COLOR}>
-        <P>Starting Monday, September 1. Each phase builds on the previous one.</P>
-
-        {PHASES.map((phase, i) => (
-          <div key={i} style={{
-            padding: '14px 0',
-            borderBottom: i < PHASES.length - 1 ? `1px solid ${C.divider}` : 'none',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 6 }}>
-              <span style={{ fontSize: 13, fontFamily: MONO, color: phase.color, fontWeight: 600, minWidth: 80 }}>
-                {phase.phase}
-              </span>
-              <span style={{ fontSize: 14, color: C.textPrimary, fontWeight: 500 }}>
-                {phase.label}
-              </span>
-              <span style={{ fontSize: 11, fontFamily: MONO, color: C.textMuted }}>
-                {phase.dates}
-              </span>
-            </div>
-            <div style={{ marginLeft: 90 }}>
-              {phase.changes.map((c, j) => (
-                <div key={j} style={{ fontSize: 13, color: C.textSecondary, lineHeight: 1.5, padding: '2px 0' }}>
-                  • {c}
-                </div>
-              ))}
-              <div style={{
-                fontSize: 11, fontFamily: MONO, color: phase.schedule.startsWith('✅') ? '#16a34a' : C.textMuted,
-                marginTop: 6,
-              }}>
-                {phase.schedule}
-              </div>
-            </div>
-          </div>
-        ))}
-
-        <div style={{
-          marginTop: 16, padding: '10px 14px', background: C.inputBg,
-          borderRadius: 4, border: `1px solid ${C.divider}`,
-          fontSize: 12, fontFamily: MONO, color: C.textMuted, lineHeight: 1.5,
-        }}>
-          Note: Drums can be added once Modic Type 1 converts to Type 2 (est. 12-24 months from diagnosis).
-          Monitor with follow-up MRI. Start with practice pad (low vibration) before a full kit.
-        </div>
+      <Card title="📅 Now and next" color={COLOR}>
+        <Ul>
+          <Li><strong>Now:</strong> 15–20 minutes a day, whenever it fits, with a short break at about 10 minutes.</Li>
+          <Li><strong>Barre chords:</strong> only when the elbow is at 2/10 or less and nothing tingles. Partial barres otherwise.</Li>
+          <Li><strong>More time:</strong> from February, add 5 minutes a week as long as the elbow is no worse the next day. Stop adding at 30.</Li>
+          <Li><strong>On elbow block days</strong> guitar is extra work for the same tendon, so keep it easy.</Li>
+        </Ul>
       </Card>
     </>
   );

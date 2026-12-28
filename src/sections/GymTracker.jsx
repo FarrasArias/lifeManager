@@ -1,378 +1,266 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useCloudSync } from '../hooks/useCloudSync';
-import { Card, P, Tag, Btn } from '../components/shared';
+import { useDayChecks } from '../hooks/useDayChecks';
+import { useToday } from '../hooks/useToday';
+import { Card, CheckBox, Count, Facts, Li, P, SmallBtn, Tag, Ul } from '../components/shared';
 import { MONO } from '../constants/sections';
 import { C } from '../constants/colors';
-import { GYM_DAYS, WARMUP } from '../constants/exercises';
+import { ELBOW_PHASES, elbowBlock, GYM_DAYS, OLDER, SHORT_VERSION, WARMUP } from '../constants/exercises';
+import { OLD_PLACES } from '../constants/oldEntries';
+import { cardioOn, ELBOW_REVIEW, elbowPhaseOn, phaseOn, planWeek, targetFor, weekday } from '../constants/plan';
 
-function todayDate() { return new Date().toISOString().slice(0, 10); }
+const COLOR = '#2563eb';
+const dayName = (day) => day.label.split('—')[0].trim();
 
-// Find which other days share the same exercise id
-function sharedDayLabel(exId, currentDayIdx) {
-  const otherDays = [];
-  GYM_DAYS.forEach((d, i) => {
-    if (i !== currentDayIdx && d.exercises.some(e => e.id === exId)) {
-      otherDays.push(d.label.split('—')[0].trim());
-    }
-  });
-  return otherDays.length ? otherDays.join(', ') : null;
+// The gym day of that date, or the next one
+function nextGymDay(date) {
+  const from = weekday(date);
+  const daysAway = GYM_DAYS.map((d) => (d.weekday - from + 7) % 7);
+  return daysAway.indexOf(Math.min(...daysAway));
 }
 
-function initProgress(exercises) {
-  const out = {};
-  exercises.forEach(ex => {
-    out[ex.id] = {
-      weight: ex.defaultWeight,
-      reps: ex.reps,
-      sets: ex.sets,
-      userNotes: '',
-      readyToIncrease: false,
-    };
-  });
-  return out;
+// What an exercise shows until something is saved for it
+function startValues(ex, progress = {}) {
+  const start = { weight: progress[ex.startFrom]?.weight ?? ex.defaultWeight ?? '', userNotes: '', readyToIncrease: false };
+  return ex.sets ? { ...start, reps: ex.reps, sets: ex.sets } : start;
 }
 
-function ExerciseRow({ ex, progress, onUpdate, checked, onToggleCheck, dayIdx }) {
-  const p = progress[ex.id] || {
-    weight: ex.defaultWeight, reps: ex.reps, sets: ex.sets,
-    userNotes: '', readyToIncrease: false,
-  };
-  const currentSets = p.sets ?? ex.sets;
-  const [editingWeight, setEditingWeight] = useState(false);
-  const [weightInput, setWeightInput] = useState(p.weight);
-  const [localNotes, setLocalNotes] = useState(p.userNotes || '');
+const boxed = {
+  background: C.inputBg, border: `1px solid ${C.inputBorder}`, borderRadius: 3,
+  fontFamily: MONO, outline: 'none', boxSizing: 'border-box',
+};
 
-  // Sync local notes when progress changes externally (e.g. switching days)
-  useEffect(() => { setLocalNotes(p.userNotes || ''); }, [p.userNotes]);
-  useEffect(() => { setWeightInput(p.weight); }, [p.weight]);
-
-  const incReps = () => onUpdate(ex.id, { ...p, reps: p.reps + 1 });
-  const decReps = () => onUpdate(ex.id, { ...p, reps: Math.max(p.reps - 1, 0) });
-  const incSets = () => onUpdate(ex.id, { ...p, sets: currentSets + 1 });
-  const decSets = () => onUpdate(ex.id, { ...p, sets: Math.max(currentSets - 1, 1) });
-
-  const finishEditing = () => {
-    onUpdate(ex.id, { ...p, weight: weightInput });
-    setEditingWeight(false);
-  };
-
-  const toggleReady = () => {
-    onUpdate(ex.id, { ...p, readyToIncrease: !p.readyToIncrease });
-  };
-
-  const saveNotes = () => {
-    if (localNotes !== (p.userNotes || '')) {
-      onUpdate(ex.id, { ...p, userNotes: localNotes });
-    }
-  };
-
-  const shared = sharedDayLabel(ex.id, dayIdx);
-
+function Stepper({ label, value, onChange, min }) {
+  const button = { ...boxed, width: 30, height: 30, fontSize: 16, lineHeight: 1, color: C.textPrimary, cursor: 'pointer', padding: 0 };
   return (
-    <div style={{
-      padding: '12px 0', borderBottom: `1px solid ${C.divider}`,
-      display: 'flex', flexDirection: 'column', gap: 8,
-      opacity: checked ? 0.45 : 1, transition: 'opacity 0.15s',
-    }}>
-      {ex.guide && (
-        <div style={{ fontSize: 11, color: '#16a34a', fontFamily: MONO }}>
-          ▸ {ex.guide}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flex: 1 }}>
-          {/* Checkbox */}
-          <div
-            onClick={(e) => { e.stopPropagation(); onToggleCheck(); }}
-            style={{
-              width: 22, height: 22, borderRadius: 3, flexShrink: 0, marginTop: 1,
-              border: `1.5px solid ${checked ? '#16a34a' : C.inputBorder}`,
-              background: checked ? '#16a34a14' : 'transparent',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 13, color: '#16a34a', cursor: 'pointer',
-            }}
-          >
-            {checked ? '✓' : ''}
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{
-              fontSize: 14, color: C.textPrimary,
-              textDecoration: checked ? 'line-through' : 'none',
-            }}>
-              {ex.name}
-            </div>
-            <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>{ex.notes}</div>
-            {shared && (
-              <div style={{ fontSize: 10, fontFamily: MONO, color: '#2563eb', marginTop: 2 }}>
-                🔗 synced with {shared}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginLeft: 32 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>SETS</span>
-          <button onClick={decSets} style={ctrlBtn}>−</button>
-          <span style={{ fontSize: 18, color: C.textPrimary, fontFamily: MONO, minWidth: 28, textAlign: 'center' }}>
-            {currentSets}
-          </span>
-          <button onClick={incSets} style={ctrlBtn}>+</button>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>REPS</span>
-          <button onClick={decReps} style={ctrlBtn}>−</button>
-          <span style={{ fontSize: 18, color: C.textPrimary, fontFamily: MONO, minWidth: 28, textAlign: 'center' }}>
-            {p.reps}
-          </span>
-          <button onClick={incReps} style={ctrlBtn}>+</button>
-        </div>
-
-        {ex.hasWeight && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>WT</span>
-            {editingWeight ? (
-              <>
-                <input
-                  autoFocus value={weightInput}
-                  onChange={e => setWeightInput(e.target.value)}
-                  onBlur={finishEditing}
-                  onKeyDown={e => { if (e.key === 'Enter') finishEditing(); if (e.key === 'Escape') { setWeightInput(p.weight); setEditingWeight(false); } }}
-                  style={{
-                    background: C.inputBg, border: '1px solid #2563eb', color: C.textPrimary,
-                    padding: '3px 8px', fontSize: 13, fontFamily: MONO, borderRadius: 3,
-                    width: 80, outline: 'none',
-                  }}
-                />
-                <button
-                  onMouseDown={e => { e.preventDefault(); finishEditing(); }}
-                  style={{ ...ctrlBtn, color: '#16a34a', borderColor: '#16a34a' }}
-                >✓</button>
-              </>
-            ) : (
-              <button
-                onClick={() => { setWeightInput(p.weight); setEditingWeight(true); }}
-                style={{
-                  background: C.inputBg, border: `1px solid ${C.inputBorder}`, color: '#2563eb',
-                  padding: '3px 10px', fontSize: 13, fontFamily: MONO, borderRadius: 3,
-                  cursor: 'pointer',
-                }}
-              >{p.weight || '—'}</button>
-            )}
-          </div>
-        )}
-
-        <button
-          onClick={toggleReady}
-          style={{
-            fontSize: 11, fontFamily: MONO, cursor: 'pointer',
-            background: p.readyToIncrease ? '#16a34a14' : C.inputBg,
-            border: `1px solid ${p.readyToIncrease ? '#16a34a' : C.inputBorder}`,
-            color: p.readyToIncrease ? '#16a34a' : C.textMuted,
-            padding: '2px 8px', borderRadius: 3,
-          }}
-        >{p.readyToIncrease ? '⬆ increase next' : '⬆ flag'}</button>
-      </div>
-
-      <div style={{ marginTop: 2, marginLeft: 32 }}>
-        <input
-          type="text"
-          placeholder="Notes…"
-          value={localNotes}
-          onChange={e => setLocalNotes(e.target.value)}
-          onBlur={saveNotes}
-          style={{
-            width: '100%', boxSizing: 'border-box',
-            background: C.inputBg, border: `1px solid ${C.inputBorder}`, color: C.textSecondary,
-            padding: '5px 8px', fontSize: 12, fontFamily: MONO, borderRadius: 3,
-            outline: 'none',
-          }}
-        />
-      </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO }}>{label}</span>
+      <button type="button" aria-label={`${label} minus`} style={button} onClick={() => onChange(Math.max(value - 1, min))}>−</button>
+      <span style={{ fontSize: 18, fontFamily: MONO, minWidth: 24, textAlign: 'center' }}>{value}</span>
+      <button type="button" aria-label={`${label} plus`} style={button} onClick={() => onChange(value + 1)}>+</button>
     </div>
   );
 }
 
-const ctrlBtn = {
-  background: C.inputBg, border: `1px solid ${C.inputBorder}`, color: C.textPrimary,
-  width: 28, height: 28, borderRadius: 3, cursor: 'pointer',
-  fontSize: 16, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-  fontFamily: 'inherit',
-};
+function ExerciseRow({ ex, target, saved, onChange, checked, onToggle, alsoOn }) {
+  return (
+    <div style={{ padding: '12px 0', borderBottom: ex.pair ? 'none' : `1px solid ${C.divider}`, opacity: checked ? 0.45 : 1, transition: 'opacity 0.15s' }}>
+      <div style={{ fontSize: 12, color: C.checkGreen, fontFamily: MONO, marginBottom: 6 }}>▸ {target}</div>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        {onToggle && (
+          <button type="button" role="checkbox" aria-checked={checked} aria-label={ex.name} onClick={onToggle}
+            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+            <CheckBox checked={checked} />
+          </button>
+        )}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 14, textDecoration: checked ? 'line-through' : 'none' }}>{ex.name}</div>
+          <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2, lineHeight: 1.5 }}>{ex.notes}</div>
+          {ex.swap && <div style={{ fontSize: 12, color: C.textMuted }}>Swap: {ex.swap}</div>}
+          {alsoOn && <div style={{ fontSize: 10, fontFamily: MONO, color: COLOR, marginTop: 2 }}>🔗 same numbers as {alsoOn}</div>}
 
-const GYM_COLOR = '#2563eb';
+          {(ex.sets || ex.hasWeight) && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px 12px', flexWrap: 'wrap', marginTop: 8 }}>
+              {ex.sets && <Stepper label="SETS" value={saved.sets ?? ex.sets} min={1} onChange={(sets) => onChange({ sets })} />}
+              {ex.sets && <Stepper label="REPS" value={saved.reps ?? ex.reps} min={0} onChange={(reps) => onChange({ reps })} />}
+              {ex.hasWeight && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.textMuted, fontFamily: MONO }}>
+                  WT
+                  <input
+                    value={saved.weight ?? ''} placeholder="kg"
+                    onChange={(e) => onChange({ weight: e.target.value })}
+                    onFocus={(e) => e.target.select()}
+                    style={{ ...boxed, width: 76, height: 30, padding: '0 8px', fontSize: 14, color: COLOR }}
+                  />
+                </label>
+              )}
+              {ex.sets && (
+                <button
+                  type="button" onClick={() => onChange({ readyToIncrease: !saved.readyToIncrease })}
+                  style={{
+                    ...boxed, height: 30, padding: '0 8px', fontSize: 11, cursor: 'pointer',
+                    color: saved.readyToIncrease ? C.checkGreen : C.textMuted,
+                    borderColor: saved.readyToIncrease ? C.checkGreen : C.inputBorder,
+                  }}
+                >{saved.readyToIncrease ? '⬆ increase next' : '⬆ flag'}</button>
+              )}
+            </div>
+          )}
+          <input
+            value={saved.userNotes ?? ''} placeholder="Notes…" aria-label={`Notes for ${ex.name}`}
+            onChange={(e) => onChange({ userNotes: e.target.value })}
+            style={{ ...boxed, width: '100%', marginTop: 8, padding: '6px 8px', fontSize: 12, color: C.textSecondary }}
+          />
+        </div>
+      </div>
+      {ex.pair && <div style={{ fontSize: 11, fontFamily: MONO, color: '#7c3aed', marginTop: 10 }}>+ superset with the next one, then rest</div>}
+    </div>
+  );
+}
+
+function Warmup({ part }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <Card title="⚡ Warm-up, 10 min" color={COLOR} collapsible expanded={open} onToggle={() => setOpen(!open)}>
+      {WARMUP.filter((ex) => !ex.only || ex.only === part).map((ex) => (
+        <div key={ex.id} style={{ padding: '6px 0', borderBottom: `1px solid ${C.divider}`, lineHeight: 1.5 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+            <span>{ex.name}</span>
+            <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, flexShrink: 0 }}>{ex.dose}</span>
+          </div>
+          <div style={{ color: C.textMuted, fontSize: 12 }}>{ex.notes}</div>
+        </div>
+      ))}
+      <P style={{ margin: '12px 0 0', fontSize: 13 }}>
+        Then one light set of the first two exercises. <strong>Between every set: 3-5 chin tucks,</strong> hold 5s.
+      </P>
+    </Card>
+  );
+}
+
+function ElbowBlock({ date, row, done }) {
+  const [settings, setSettings] = useCloudSync('planSettings');
+  const planned = elbowPhaseOn(date);
+  const phase = settings.elbowPhase ?? planned;
+  const items = elbowBlock(phase);
+  // Choosing the planned phase goes back to following the calendar
+  const choose = (p) => setSettings((prev) => ({ ...prev, elbowPhase: p === planned ? null : p }));
+
+  return (
+    <Card title="Elbow and neck block, 12–15 min" color="#ea580c" action={<Count done={done(items)} total={items.length} />}>
+      <P style={{ fontSize: 13 }}>From the doctor's note of 17 December. Pain at 2–3/10 or less, during and for 24 hours after. The sets and weights are a suggestion for your physio to adjust.</P>
+      <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+        {ELBOW_PHASES.map((p) => (
+          <button
+            key={p.phase} type="button" aria-pressed={p.phase === phase} onClick={() => choose(p.phase)}
+            style={{
+              flex: 1, padding: '8px 4px', fontSize: 12, fontFamily: 'inherit', borderRadius: 4, cursor: 'pointer',
+              background: p.phase === phase ? '#ea580c14' : C.cardBg,
+              border: `1.5px solid ${p.phase === phase ? '#ea580c' : C.cardBorder}`,
+              color: p.phase === phase ? '#ea580c' : C.textMuted,
+            }}
+          >{p.phase}. {p.name}<br /><span style={{ fontSize: 10 }}>{p.dates}</span></button>
+        ))}
+      </div>
+      <div style={{ fontSize: 12, color: C.textMuted, lineHeight: 1.5 }}>
+        {phase < planned && 'You are behind the calendar, which is fine. Move on after two sessions in a row at 2/10 or less.'}
+        {phase > planned && phase !== 3 && 'You are ahead of the calendar. Go back if pain goes above 3/10.'}
+        {phase === 3 && 'Phase 3 is for when your physio agrees.'}
+        {phase === planned && date >= ELBOW_REVIEW && 'Twelve weeks done. Ask your physio about phase 3, and about a new scan if the elbow is not clearly better.'}
+      </div>
+      {items.map((ex) => row(ex, ex.dose))}
+    </Card>
+  );
+}
+
+// Weights and notes from before 30 August, which an earlier update of the app had hidden
+function OldEntries({ progress }) {
+  const rows = Object.entries(OLD_PLACES).filter(([id]) => progress[id]).map(([id, name]) => {
+    const { weight, sets, reps, userNotes } = progress[id];
+    return [name, [weight, sets ? `${sets} × ${reps}` : `${reps} reps`, userNotes].filter(Boolean).join(' · ')];
+  });
+  if (!rows.length) return null;
+  return (
+    <>
+      <P style={{ fontSize: 13, margin: '20px 0 6px' }}><strong>Saved before 30 August.</strong> The list was reordered twice before that date, so a few may belong to another exercise.</P>
+      <Facts rows={rows} width={130} />
+    </>
+  );
+}
 
 export default function GymTracker() {
-  const [gymProgress, setGymProgress] = useCloudSync('gymProgress', {});
-  const [gymChecks, setGymChecks] = useCloudSync('gymDayChecks', {});
-  const [activeDay, setActiveDay] = useState(0);
+  const today = useToday();
+  const [progress, setProgress] = useCloudSync('gymProgress');
+  const [checks, toggle, clearChecks] = useDayChecks('gymDayChecks', today);
+  const [active, setActive] = useState(() => nextGymDay(today));
+  const [showOlder, setShowOlder] = useState(false);
 
-  const day = GYM_DAYS[activeDay];
-  const dateStr = todayDate();
-  const todayChecks = gymChecks[dateStr] || {};
-  const doneCount = day.exercises.filter(ex => todayChecks[ex.id]).length;
+  const day = GYM_DAYS[active];
+  const phase = phaseOn(today);
+  const cardio = cardioOn(today);
+  const done = (exercises) => exercises.filter((ex) => checks[ex.id]).length;
 
-  const update = (exId, newP) => {
-    setGymProgress(prev => ({ ...prev, [exId]: newP }));
-  };
-
-  const toggleCheck = (exId) => {
-    setGymChecks(prev => {
-      const dayChecks = prev[dateStr] || {};
-      return { ...prev, [dateStr]: { ...dayChecks, [exId]: !dayChecks[exId] } };
-    });
-  };
-
-  const clearChecks = () => {
-    setGymChecks(prev => ({ ...prev, [dateStr]: {} }));
-  };
+  const change = (ex, patch) => setProgress((prev) => ({
+    ...prev, [ex.id]: { ...(prev[ex.id] ?? startValues(ex, prev)), ...patch },
+  }));
 
   const resetDay = () => {
-    const initial = initProgress(day.exercises);
-    setGymProgress(prev => ({ ...prev, ...initial }));
+    if (!window.confirm(`Put the weights, sets and reps of ${dayName(day)} back to their starting values? Your notes stay.`)) return;
+    setProgress((prev) => ({
+      ...prev,
+      ...Object.fromEntries(day.exercises.map((ex) => [ex.id, { ...startValues(ex), userNotes: prev[ex.id]?.userNotes ?? '' }])),
+    }));
   };
+
+  const row = (ex, target, tickable = true) => (
+    <ExerciseRow
+      key={ex.id} ex={ex} target={target}
+      saved={progress[ex.id] ?? startValues(ex, progress)}
+      onChange={(patch) => change(ex, patch)}
+      checked={!!checks[ex.id]} onToggle={tickable ? () => toggle(ex.id) : undefined}
+      alsoOn={GYM_DAYS.filter((d) => d !== day && d.exercises.some((e) => e.id === ex.id)).map(dayName).join(', ')}
+    />
+  );
 
   return (
     <>
-      {/* ── Must-Do + Warm-Up at the TOP ── */}
-      <Card title="⚡ Pre-Workout Checklist" color={GYM_COLOR}>
-        <div style={{ fontSize: 12, fontFamily: MONO, color: GYM_COLOR, marginBottom: 8, letterSpacing: '0.06em' }}>
-          MUST-DO (EVERY SET REST)
-        </div>
-        <div style={{
-          background: '#eef6ff', padding: 12, borderRadius: 4,
-          border: '1px solid #dbeafe', marginBottom: 14,
-        }}>
-          <div style={{ fontSize: 13, color: C.textPrimary }}>
-            <strong style={{ color: '#16a34a' }}>Chin tucks</strong> — 3-5 reps between EVERY set. Pull chin back, hold 5s.
-          </div>
-          <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 4 }}>
-            Decompresses cervical spine. This becomes automatic in ~2 weeks.
-          </div>
-        </div>
-
-        <div style={{ fontSize: 12, fontFamily: MONO, color: '#e56b4a', marginBottom: 8, letterSpacing: '0.06em' }}>
-          NERVE FLOSSING (BEFORE FIRST SET)
-        </div>
-        <div style={{ padding: '0 0 6px' }}>
-          <div style={{ padding: '8px 0', borderBottom: `1px solid ${C.divider}` }}>
-            <div style={{ fontSize: 13, color: C.textPrimary }}>Radial nerve glide (left arm)</div>
-            <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>
-              1×8 gentle oscillations · Stop if pain increases
-            </div>
-          </div>
-          <div style={{ padding: '8px 0', borderBottom: `1px solid ${C.divider}` }}>
-            <div style={{ fontSize: 13, color: C.textPrimary }}>Ulnar nerve glide (left arm)</div>
-            <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 2 }}>
-              1×8 gentle oscillations · Stop if pain increases
-            </div>
-          </div>
-        </div>
-
-        <div style={{ fontSize: 12, fontFamily: MONO, color: '#7c3aed', marginTop: 10, marginBottom: 8, letterSpacing: '0.06em' }}>
-          WARM-UP (~8 MIN)
-        </div>
-        {WARMUP.map(ex => (
-          <div key={ex.id} style={{ padding: '6px 0', borderBottom: `1px solid ${C.divider}`, fontSize: 13 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <span style={{ color: C.textPrimary }}>{ex.name}</span>
-              <span style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, flexShrink: 0, marginLeft: 8 }}>
-                {ex.sets}×{ex.reps}
-              </span>
-            </div>
-            <div style={{ color: C.textMuted, fontSize: 11, fontFamily: MONO, marginTop: 1 }}>
-              {ex.notes}
-            </div>
-          </div>
+      <div style={{ display: 'flex', background: C.cardBg, borderRadius: 4, overflow: 'hidden', border: `1px solid ${C.cardBorder}`, marginBottom: 20 }}>
+        {GYM_DAYS.map((d, i) => (
+          <button
+            key={d.id} type="button" aria-pressed={active === i} onClick={() => setActive(i)}
+            style={{
+              flex: 1, padding: '10px 2px', background: active === i ? C.accentBg : 'none', border: 'none',
+              borderBottom: `2px solid ${active === i ? COLOR : 'transparent'}`,
+              color: active === i ? COLOR : C.textMuted, fontSize: 11, fontFamily: MONO, cursor: 'pointer',
+            }}
+          >{dayName(d)}</button>
         ))}
-      </Card>
-
-      <Card title="Strength-Focused Tracker" color={GYM_COLOR}>
-        <P>Track sets, reps & weight freely — no hard limits. The green guide above each exercise shows the ideal rep range and RIR target. Tap ⬆ flag when you feel ready to increase weight next session.</P>
-        <div style={{ background: '#eef6ff', padding: 14, borderRadius: 4, border: '1px solid #dbeafe', marginBottom: 12 }}>
-          <div style={{ fontSize: 12, fontFamily: MONO, color: GYM_COLOR, marginBottom: 6 }}>YOUR RULES</div>
-          <div style={{ fontSize: 13, color: C.textSecondary }}>
-            ⦿ Chin tucked on every exercise — cervical health first.<br />
-            ⦿ LEFT ARM: stop if cold/tingling. Note which exercises trigger it.<br />
-            ⦿ Compounds RIR 2-3 · Isolation RIR 0-1 · Rehab/core controlled.<br />
-            ⦿ 🔗 Shared exercises sync weight/reps across days automatically.
-          </div>
-        </div>
-        <Tag bg="#eef6ff">4 days/week</Tag>
-        <Tag bg="#f3e8ff">~60 min</Tag>
-        <Tag bg="#ecfdf5">Core every session</Tag>
-        <Tag bg="#eef6ff">Cervical-safe</Tag>
-      </Card>
-
-      {/* ── Day tabs ── */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', gap: 0, background: C.cardBg, borderRadius: 4, overflow: 'hidden', border: `1px solid ${C.cardBorder}` }}>
-          {GYM_DAYS.map((d, i) => (
-            <button
-              key={d.id}
-              onClick={() => setActiveDay(i)}
-              style={{
-                flex: 1, padding: '10px 4px', background: activeDay === i ? '#eef6ff' : 'none',
-                border: 'none', borderRight: i < 3 ? `1px solid ${C.cardBorder}` : 'none',
-                color: activeDay === i ? GYM_COLOR : C.textMuted,
-                fontSize: 11, fontFamily: MONO, cursor: 'pointer',
-                borderBottom: activeDay === i ? `2px solid ${GYM_COLOR}` : '2px solid transparent',
-              }}
-            >
-              {d.label.split('—')[0].trim()}
-            </button>
-          ))}
-        </div>
       </div>
 
-      <Card title={day.label} color={GYM_COLOR} action={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{
-            fontSize: 11, fontFamily: MONO,
-            color: doneCount === day.exercises.length ? '#16a34a' : C.textMuted,
-          }}>
-            {doneCount}/{day.exercises.length}
-          </span>
-          <button
-            onClick={clearChecks}
-            style={{
-              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
-              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
-            }}
-          >clear ✓</button>
-          <button
-            onClick={resetDay}
-            title="Reset this day's weights/reps to starting values"
-            style={{
-              background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
-              padding: '3px 10px', fontSize: 11, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
-            }}
-          >reset</button>
-        </div>
-      }>
-        <div style={{ marginBottom: 8 }}>
-          {day.tags.map(t => <Tag key={t} bg="#f3e8ff">{t}</Tag>)}
-        </div>
-        {day.exercises.map(ex => (
-          <ExerciseRow
-            key={ex.id} ex={ex}
-            progress={gymProgress}
-            onUpdate={update}
-            checked={!!todayChecks[ex.id]}
-            onToggleCheck={() => toggleCheck(ex.id)}
-            dayIdx={activeDay}
-          />
-        ))}
+      <Card title={phase.id === 'before' ? phase.name : `Week ${planWeek(today)}: ${phase.name}`} color={COLOR}>
+        <P style={{ margin: 0 }}>{phase.gym}</P>
       </Card>
 
-      <Card title="Cardio — Gradual Reintroduction" color={GYM_COLOR}>
-        <P><strong>Current phase:</strong> Recumbent bike 5 min warm-up before every gym session.</P>
-        <P><strong>Next step:</strong> Add 2×/week standalone sessions, 15-20 min, low resistance.</P>
-        <P><strong>Later:</strong> Swimming if physio approves. 20 min, 2×/week.</P>
-        <P><strong>Running:</strong> Only after physio clearance + 4 weeks pain-free.</P>
+      <Warmup part={day.warmup} />
+
+      <Card title={day.label} color={COLOR} action={
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Count done={done(day.exercises)} total={day.exercises.length} />
+          <SmallBtn onClick={clearChecks}>clear ✓</SmallBtn>
+        </div>
+      }>
+        {day.tags.map((t) => <Tag key={t} bg="#f3e8ff">{t}</Tag>)}
+        <Tag bg={C.accentBg}>{day.minutes} min</Tag>
+        {day.exercises.map((ex) => row(ex, targetFor(ex, today)))}
+        <div style={{ marginTop: 14, textAlign: 'right' }}>
+          <SmallBtn onClick={resetDay}>reset to starting weights</SmallBtn>
+        </div>
+      </Card>
+
+      {day.elbow && <ElbowBlock date={today} row={row} done={done} />}
+
+      <Card title="Your rules" color={COLOR}>
+        <Ul>
+          <Li><strong>“2 left”</strong> means you stop when you could still do 2 more. Lower every weight for about 3 seconds.</Li>
+          <Li><strong>Progress:</strong> add reps first. When every set reaches the top number, tap ⬆ and add the smallest plate next time.</Li>
+          <Li><strong>Pain:</strong> 0–2/10 go on. 3, or still raised the next day: a third fewer sets. 4 or spreading: stop that exercise.</Li>
+          <Li><strong>Arms:</strong> stop 5-10° before the elbows lock, wrists straight. The left arm sets the pace, the right never does more. Stop if it gets cold or tingles.</Li>
+          <Li><strong>Strap:</strong> about 2 cm below the elbow crease, firm, for pulling and curling. Too tight if the hand cools or tingles.</Li>
+          <Li><strong>Neck:</strong> chin tucked, nothing behind the neck.</Li>
+          <Li><strong>Not for now:</strong> Smith machine or barbell on your back, overhead press, deadlifts, ab roller, ski machine.</Li>
+        </Ul>
+      </Card>
+
+      <Card title="Cardio and bad weeks" color={COLOR}>
+        <P><strong>Weeks {cardio.weeks}:</strong> Tuesday and Friday, {cardio.session} on the elliptical at 115–135 bpm.{cardio.extra && ` ${cardio.extra}.`} Walk 25 min on Thursday between classes and {cardio.walk} on Saturday.</P>
+        <P><strong>Running:</strong> not yet, as your doctor said. Ask again after four weeks of 45-minute brisk walks with a quiet leg.</P>
+        <P style={{ margin: 0 }}><strong>Only two gym days this week?</strong> 45 minutes each: {SHORT_VERSION}</P>
+      </Card>
+
+      <Card title="Swaps and earlier exercises" color="#6b7280" collapsible expanded={showOlder} onToggle={() => setShowOlder(!showOlder)}>
+        <P style={{ fontSize: 13 }}>Your weights and notes from before are all here.</P>
+        {OLDER.map((ex) => row(ex, targetFor(ex, today)))}
+        <OldEntries progress={progress} />
       </Card>
     </>
   );

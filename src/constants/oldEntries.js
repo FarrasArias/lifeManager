@@ -1,0 +1,33 @@
+// Until 30 August 2026, weights and notes were saved under the exercise's place in the list
+// ('d1-0' was day 1, first exercise). Changing to fixed ids hid them, but they are still in
+// gymProgress. These are the names those places had at the end.
+export const OLD_PLACES = {
+  'd1-0': 'Cable chest press',
+  'd1-1': 'Machine or dumbbell bench press',
+  'd1-2': 'Cable fly',
+  'd1-3': 'Cable lateral raise',
+  'd1-4': 'Cable row (postural)',
+  'd1-5': 'Triceps rope pressdown',
+  'd1-6': 'Pallof press',
+  'd2-0': 'Leg press',
+  'd2-1': 'Leg curl',
+  'd2-2': 'Leg extension',
+  'd2-3': 'Hip thrust',
+  'd2-4': 'Seated calf raise',
+  'd2-5': 'Tibialis raises',
+  'd2-6': 'Glute bridge',
+  'd3-0': 'Seated row',
+  'd3-1': 'Lat pulldown',
+  'd3-2': 'Single-arm cable pulldown',
+  'd3-3': 'Straight-arm pulldown',
+  'd3-4': 'Reverse cable fly',
+  'd3-5': 'Cable curls',
+  'd3-6': 'Bird-dogs',
+  'd4-0': 'Cable chest press (day 4)',
+  'd4-1': 'Seated row (day 4)',
+  'd4-2': 'Cable lateral raise (day 4)',
+  'd4-3': 'Reverse cable fly (day 4)',
+  'd4-4': 'Cable curls, hammer grip',
+  'd4-5': 'Pallof press (day 4)',
+  'd4-6': 'Side plank',
+};

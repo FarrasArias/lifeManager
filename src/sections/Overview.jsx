@@ -1,153 +1,139 @@
+import { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { downloadCopy } from '../hooks/backup';
 import { useCloudSync } from '../hooks/useCloudSync';
-import { Card, P, Ul, Li } from '../components/shared';
+import { useToday } from '../hooks/useToday';
+import { Btn, Card, Facts, Li, P, Ul } from '../components/shared';
 import { MONO } from '../constants/sections';
 import { C } from '../constants/colors';
+import { classesOn, foodOn, lightsOutOn, phaseOn, PHASE_TABLE, planWeek, WEEK, WEEK_ORDER, weekday } from '../constants/plan';
 
-function todayDate() { return new Date().toISOString().slice(0, 10); }
+const COLOR = '#5a7a9c';
+const WATER_TARGET = 10; // glasses of 250 ml
 
-const WATER_TARGET = 10; // glasses (~3L)
-
-function WaterTracker() {
-  const [water, setWater] = useCloudSync('waterTracker', {});
-  const dateStr = todayDate();
-  const count = water[dateStr] || 0;
+function WaterTracker({ today }) {
+  const [water, setWater] = useCloudSync('waterTracker');
+  const count = water[today] || 0;
   const pct = Math.min((count / WATER_TARGET) * 100, 100);
-
-  const add = () => setWater(prev => ({ ...prev, [dateStr]: (prev[dateStr] || 0) + 1 }));
-  const remove = () => setWater(prev => ({ ...prev, [dateStr]: Math.max((prev[dateStr] || 0) - 1, 0) }));
-  const reset = () => setWater(prev => ({ ...prev, [dateStr]: 0 }));
+  const change = (by) => setWater((prev) => ({ ...prev, [today]: Math.max((prev[today] || 0) + by, 0) }));
 
   return (
-    <Card title="💧 Water Intake" color="#2563eb" action={
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{
-          fontSize: 11, fontFamily: MONO,
-          color: count >= WATER_TARGET ? '#16a34a' : C.textMuted,
-        }}>
-          {count}/{WATER_TARGET} glasses
-        </span>
-        <button onClick={reset} style={{
-          background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textMuted,
-          padding: '2px 8px', fontSize: 10, fontFamily: MONO, borderRadius: 3, cursor: 'pointer',
-        }}>reset</button>
-      </div>
+    <Card title="💧 Water" color="#2563eb" action={
+      <span style={{ fontSize: 11, fontFamily: MONO, color: count >= WATER_TARGET ? C.checkGreen : C.textMuted }}>
+        {count}/{WATER_TARGET} glasses
+      </span>
     }>
-      <P>Target: ~3–3.5L per day (10 glasses). Tap + each time you finish a glass. Resets daily.</P>
-
-      {/* Progress bar */}
-      <div style={{
-        height: 8, background: C.inputBg, borderRadius: 4, overflow: 'hidden', marginBottom: 12,
-      }}>
+      <P>10 glasses of 250 ml, about 2.5 L. Food brings the rest. The two glasses with psyllium count.</P>
+      <div style={{ height: 8, background: C.inputBg, borderRadius: 4, overflow: 'hidden', marginBottom: 12 }}>
         <div style={{
           height: '100%', width: `${pct}%`, borderRadius: 4,
-          background: count >= WATER_TARGET ? '#16a34a' : '#2563eb',
+          background: count >= WATER_TARGET ? C.checkGreen : '#2563eb',
           transition: 'width 0.3s, background 0.3s',
         }} />
       </div>
-
-      {/* Glass circles */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-        {Array.from({ length: WATER_TARGET }, (_, i) => (
-          <div key={i} style={{
-            width: 32, height: 32, borderRadius: '50%',
-            border: `1.5px solid ${i < count ? '#2563eb' : C.cardBorder}`,
-            background: i < count ? '#2563eb14' : 'transparent',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 13, color: i < count ? '#2563eb' : C.textMuted,
-            transition: 'all 0.15s',
-          }}>
-            {i < count ? '💧' : i + 1}
-          </div>
-        ))}
-      </div>
-
-      {/* Buttons */}
       <div style={{ display: 'flex', gap: 8 }}>
-        <button onClick={add} style={{
-          background: '#2563eb', color: '#ffffff', border: 'none',
-          padding: '8px 20px', fontSize: 14, fontFamily: MONO, borderRadius: 4,
-          cursor: 'pointer', fontWeight: 600,
+        <button onClick={() => change(1)} style={{
+          background: '#2563eb', color: C.textOnAccent, border: 'none',
+          padding: '8px 20px', fontSize: 14, fontFamily: MONO, borderRadius: 4, cursor: 'pointer', fontWeight: 600,
         }}>+ glass</button>
-        <button onClick={remove} style={{
-          background: 'none', border: `1px solid ${C.cardBorder}`, color: C.textSecondary,
-          padding: '8px 16px', fontSize: 14, fontFamily: MONO, borderRadius: 4, cursor: 'pointer',
-        }}>−</button>
+        <Btn onClick={() => change(-1)}>−</Btn>
       </div>
     </Card>
   );
 }
 
+function Today({ today }) {
+  const day = WEEK[weekday(today)];
+  const phase = phaseOn(today);
+  const food = foodOn(today);
+  const classes = classesOn(today);
+  return (
+    <Card title={`Today: ${day.title}`} color={COLOR}>
+      <P>{phase.id === 'before' ? phase.gym : `Week ${planWeek(today)}, ${phase.name.toLowerCase()}. ${day.does}.`}</P>
+      <Facts rows={[
+        ['Classes', classes.length ? classes.map((c) => `${c.start}–${c.end}`).join(', ') : 'none'],
+        ['Food', `${food.kcal.toLocaleString('en-US')} kcal, ${food.protein} protein`],
+        ['Lights out', lightsOutOn(today)],
+      ]} />
+    </Card>
+  );
+}
+
+function SaveCopy() {
+  const { user } = useAuth();
+  const [state, setState] = useState('');
+  const save = async () => {
+    setState('Reading…');
+    try {
+      await downloadCopy(user.uid);
+      setState('Saved to your downloads.');
+    } catch {
+      setState('That needs an internet connection. Try again later.');
+    }
+  };
+  return (
+    <Card title="Your data" color={COLOR}>
+      <P>Everything you log is saved on this device first and then sent to the cloud, also when you train without a signal. Want your own copy? This saves weights, notes and ticks in one file.</P>
+      <Btn onClick={save}>Save a copy</Btn>
+      {state && <span style={{ fontSize: 13, color: C.textMuted, marginLeft: 12 }}>{state}</span>}
+    </Card>
+  );
+}
+
 export default function Overview() {
+  const today = useToday();
+  const phase = phaseOn(today);
+
   return (
     <>
-      {/* Water tracker at the very top — always visible */}
-      <WaterTracker />
+      <WaterTracker today={today} />
+      <Today today={today} />
 
-      <Card title="The Goal" color="#5a7a9c">
-        <P><strong>Recover fully from spinal conditions</strong> and <strong>get ripped in the process.</strong> Not through crash diets or extreme routines — through sustainable daily habits that compound over months.</P>
-        <div style={{
-          display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 8,
-        }}>
-          {[
-            { label: 'Body fat', from: '16%', to: '~13%', time: '6-8 months' },
-            { label: 'Muscle', from: '57.1 kg', to: '~58-59 kg', time: 'while cutting fat' },
-            { label: 'Calories', from: 'untracked', to: '~2,500/day', time: 'gym days +100' },
-            { label: 'Protein', from: 'inconsistent', to: '~145g/day', time: '4 feedings' },
-          ].map((g, i) => (
-            <div key={i} style={{
-              flex: '1 1 140px', padding: '10px 14px', background: C.inputBg,
-              borderRadius: 4, border: `1px solid ${C.divider}`,
-            }}>
-              <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginBottom: 4 }}>{g.label}</div>
-              <div style={{ fontSize: 14, color: C.textPrimary, fontWeight: 500 }}>{g.from} → {g.to}</div>
-              <div style={{ fontSize: 11, color: C.textMuted }}>{g.time}</div>
-            </div>
-          ))}
-        </div>
+      <Card title="The plan until summer" color={COLOR}>
+        <P>In this order: calm the elbow and the hand nerves, keep the back and leg improving, and build muscle inside those limits.</P>
+        {PHASE_TABLE.map((p) => (
+          <div key={p.id} style={{
+            padding: '10px 12px', marginBottom: 8, borderRadius: 4, fontSize: 13, lineHeight: 1.5, color: C.textSecondary,
+            background: p.id === phase.id ? C.accentBg : C.inputBg, border: `1px solid ${p.id === phase.id ? '#2563eb' : C.divider}`,
+          }}>
+            <div><strong style={{ color: C.textPrimary }}>{p.name}</strong> · {p.dates}</div>
+            <div>Gym: {p.gym}</div>
+            <div>Elbow: {p.elbow}</div>
+            <div>Food: {p.food}</div>
+          </div>
+        ))}
       </Card>
 
-      <Card title="The Strategy" color="#5a7a9c">
-        <P>Body recomposition through controlled nutrition + strength training, while prioritizing spinal recovery and nerve healing.</P>
+      <Card title="Your week" color={COLOR}>
+        {WEEK_ORDER.map((d) => (
+          <div key={d} style={{ display: 'flex', gap: 12, padding: '7px 0', borderBottom: `1px solid ${C.divider}`, fontSize: 13, lineHeight: 1.5 }}>
+            <span style={{ width: 32, flexShrink: 0, fontFamily: MONO, fontWeight: 600, color: WEEK[d].gym ? '#2563eb' : C.checkGreen }}>{WEEK[d].name.slice(0, 3)}</span>
+            <span><strong>{WEEK[d].title}</strong><br /><span style={{ color: C.textMuted }}>{WEEK[d].does}</span></span>
+          </div>
+        ))}
+        <P style={{ fontSize: 13, margin: '12px 0 0' }}>Every day: morning set, evening set and a short break for every hour you sit.</P>
+      </Card>
+
+      <Card title="Key rules" color={COLOR}>
         <Ul>
-          <Li><strong>Training:</strong> 4 gym days (Push/Legs/Pull/Hybrid) + 2 cardio days + 1 rest. Moderate loads, 8-15 reps, RIR 2-3. Protect spine, rebuild paraspinals.</Li>
-          <Li><strong>Nutrition:</strong> ~2,500 kcal with ~145g protein spread across 4 feedings. Anti-inflammatory foods prioritized (omega-3, turmeric, berries). Slight surplus on gym days, slight deficit on rest days.</Li>
-          <Li><strong>Recovery:</strong> 8.5h in bed, daily physio rotation (neck/core/legs alternating), 11 targeted supplements linked to MRI findings.</Li>
-          <Li><strong>Schedule:</strong> 6am gym → 7:30 breakfast → classes → snacks in breaks → 8:15pm dinner → 9:30pm sleep. Everything has a slot.</Li>
+          <Li><strong>Pain:</strong> 3/10 at most, during training and for 24 hours after. Four or more, or spreading: stop that exercise.</Li>
+          <Li><strong>Bad week:</strong> keep the weights and cut the sets. One session a week with the same weights holds your muscle.</Li>
+          <Li><strong>Glides and chin tucks:</strong> the part you never skip. The short daily minimum is 4 minutes: glides and the two forearm stretches.</Li>
+          <Li><strong>One change at a time:</strong> so you know what helped or hurt.</Li>
         </Ul>
       </Card>
 
-      <Card title="Key Rules" color="#5a7a9c">
-        <Ul>
-          <Li><strong>Pain rule:</strong> If any exercise causes pain above 3/10 during or 24h after, drop weight 20% and hold for 2 weeks. If it still hurts, replace the movement.</Li>
-          <Li><strong>Progressive overload:</strong> Add 1 rep per week max. Hit top of rep range for all sets → increase weight by smallest increment, drop reps back down.</Li>
-          <Li><strong>No-skip rule:</strong> Chin tucks, nerve flossing, and warm-up are mandatory before every session. Your cervical and lumbar spine depend on it.</Li>
-          <Li><strong>Consistency beats intensity:</strong> 4 decent sessions/week for 52 weeks beats 6 hardcore sessions for 8 weeks then injury.</Li>
-          <Li><strong>Water:</strong> 3–3.5L per day (~10 glasses). Discs are 80% water — hydration directly affects disc health and nerve function.</Li>
-        </Ul>
+      <Card title="First Saturday of the month, 10 minutes" color={COLOR}>
+        <Facts width={130} rows={[
+          ['Weight', 'Average of the last 7 days'],
+          ['Waist and photos', 'At the navel, three photos in the same light. The body fat on your scale only follows your weight, so ignore it'],
+          ['Worst pain', 'Elbow, leg and low back in the Daily Tracker'],
+          ['Side plank', 'Time on the weaker side'],
+          ['Sessions', 'Done out of planned. Under 3 a week for a month, we shrink the plan'],
+        ]} />
       </Card>
 
-      <Card title="Weekly Rhythm" color="#5a7a9c">
-        <div style={{ fontSize: 13, color: C.textSecondary, lineHeight: 1.8 }}>
-          {[
-            { day: 'Mon', label: 'Gym Push', physio: 'Core', color: '#2563eb' },
-            { day: 'Tue', label: 'Gym Legs', physio: 'Neck + Legs', color: '#2563eb' },
-            { day: 'Wed', label: 'Cardio + Recovery', physio: 'Core', color: '#16a34a' },
-            { day: 'Thu', label: 'Gym Pull', physio: 'Neck + Legs', color: '#2563eb' },
-            { day: 'Fri', label: 'Cardio + Recovery', physio: 'Core', color: '#16a34a' },
-            { day: 'Sat', label: 'Gym Hybrid', physio: 'Neck + Legs', color: '#2563eb' },
-            { day: 'Sun', label: 'Rest + Meal Prep', physio: 'Core', color: '#8a8880' },
-          ].map((d, i) => (
-            <div key={i} style={{
-              display: 'flex', alignItems: 'center', gap: 12,
-              padding: '6px 0', borderBottom: i < 6 ? `1px solid ${C.divider}` : 'none',
-            }}>
-              <span style={{ fontFamily: MONO, fontSize: 12, color: d.color, minWidth: 32, fontWeight: 600 }}>{d.day}</span>
-              <span style={{ flex: 1, color: C.textPrimary }}>{d.label}</span>
-              <span style={{ fontSize: 11, fontFamily: MONO, color: C.textMuted }}>{d.physio}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
+      <SaveCopy />
     </>
   );
 }
