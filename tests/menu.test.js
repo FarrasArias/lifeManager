@@ -1,7 +1,7 @@
 // The meal picker: every mix has to fit the day, and the grocery list has to follow the picks.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ALL_GROCERIES } from '../src/constants/groceries.js';
+import { ALL_GROCERIES, GROCERIES } from '../src/constants/groceries.js';
 import { DINNER_SLOTS, FOODS, MENU, PSYLLIUM, SAUCES, SHAKE, STANDARD_WEEK, THURSDAY_LATE, WITH_SHAKE } from '../src/constants/menu.js';
 import { addDays, CUT_START, HOLD_START, PLAN_START } from '../src/constants/plan.js';
 import {
@@ -13,7 +13,8 @@ const MEALS = MENU.flatMap((group) => group.options);
 const WEEK = PLAN_START;
 const CUT_WEEK = addDays(CUT_START, -2); // the Saturday before
 const only = (picks) => ({ ...Object.fromEntries(MEALS.map((meal) => [meal.id, 0])), ...picks });
-const row = (id, { picks = STANDARD_WEEK, week = WEEK, marks = {}, ticks = {} } = {}) => onList(ITEMS.get(id), groceriesFor(picks, week), marks, ticks);
+const FOR_MEALS = GROCERIES.flatMap((section) => section.items);
+const row = (id, picks, ticks = {}, week = WEEK) => onList(ITEMS.get(id), groceriesFor(picks, week), ticks, week);
 
 // ── The meals ──
 
@@ -120,37 +121,59 @@ test('the groceries add up from the picks', () => {
 });
 
 test('every amount on the list reads well, for every meal and phase', () => {
-  for (const week of [WEEK, CUT_WEEK]) {
+  for (const week of [WEEK, CUT_WEEK].flatMap((start) => [0, 7, 14, 21].map((n) => addDays(start, n)))) { // one per sauce
     for (const meal of MEALS) {
-      for (const [id, { amount }] of Object.entries(groceriesFor(only({ [meal.id]: 7 }), week))) {
-        if (amount > 0) assert.match(ITEMS.get(id).amount(amount), /^[1-9][\d.]*( |,|$)/, `${meal.id} ${id}`);
+      const need = groceriesFor(only({ [meal.id]: 7 }), week);
+      for (const { id, amount } of FOR_MEALS.filter((item) => need[item.id])) {
+        assert.match(amount(need[id].amount), /^([1-9][\d.]*( |$)|a few drops$)/, `${meal.id} ${id}`);
       }
     }
   }
 });
 
-test('fresh food is on the list when a meal needs it, and what lasts for weeks is not', () => {
-  assert.equal(row('salmon').listed, true);
-  assert.equal(row('salmon', { picks: only({ d_burger: 7 }) }).listed, false);
-  assert.equal(row('honey').listed, false);
-  // Not on the old list, so the app can't know it is at home: listed until it was ticked once
-  assert.equal(row('ponzu').listed, true);
-  assert.equal(row('ponzu', { marks: { ponzu: false } }).listed, false);
-});
-
-test('what was marked as run out stays on the list whatever is picked, also in later weeks', () => {
-  const marks = { honey: true, cheese: true, house_tp: true, salmon: true };
+test('a food can only be ticked when a meal of that week needs it, whatever was ticked before', () => {
+  const all = Object.fromEntries(FOR_MEALS.map((item) => [item.id, 1e6])); // everything ticked, for any amount
   for (const week of [WEEK, addDays(WEEK, 7), CUT_WEEK]) {
-    for (const id of Object.keys(marks)) assert.equal(row(id, { marks, week, picks: only({}) }).listed, true, id);
+    for (const meal of MEALS) {
+      const need = groceriesFor(only({ [meal.id]: 1 }), week);
+      for (const item of FOR_MEALS) {
+        const { needed, ticked } = onList(item, need, { [week]: all }, week);
+        assert.equal(needed, item.id in need, `${meal.id} ${item.id}`);
+        assert.equal(ticked, needed, `${meal.id} ${item.id}`);
+      }
+    }
   }
+  assert.deepEqual(row('mackerel', STANDARD_WEEK), { needed: true, ticked: false });
+  assert.deepEqual(row('mackerel', { ...STANDARD_WEEK, d_mackerel: 0 }, { [WEEK]: { mackerel: 1 } }), { needed: false, ticked: false });
 });
 
-test('a tick stays when a meal goes, and opens again when there is more to buy', () => {
-  const picks = only({ d_salmon: 1 });
-  const ticks = { salmon: row('salmon', { picks }).amount };
-  assert.equal(row('salmon', { picks, ticks }).ticked, true);
-  assert.equal(row('salmon', { picks: only({}), ticks }).ticked, true);
-  assert.equal(row('salmon', { picks: only({ d_salmon: 2 }), ticks }).ticked, false);
-  const two = { ground_turkey: row('ground_turkey', { picks: only({ d_burger: 3 }) }).amount }; // two packs cover 3 or 4 burgers
-  assert.deepEqual([4, 5].map((n) => row('ground_turkey', { picks: only({ d_burger: n }), ticks: two }).ticked), [true, false]);
+test('each food is in the right list: what depends on the meals can turn grey, the rest is permanent', () => {
+  const weeks = [0, 7, 14, 21].map((n) => addDays(WEEK, n)); // one per sauce
+  const uses = (picks) => new Set(weeks.flatMap((week) => Object.keys(groceriesFor(picks, week))));
+  const always = uses(only({}));
+  const some = [...uses(Object.fromEntries(MEALS.map((meal) => [meal.id, 1])))].filter((id) => !always.has(id));
+  const ids = new Set(FOR_MEALS.map((item) => item.id));
+  assert.deepEqual(some.filter((id) => !ids.has(id)), []);
+  assert.deepEqual([...ids].filter((id) => !some.includes(id) && !always.has(id)), []); // would be grey for ever
+  assert.ok(FOR_MEALS.every((item) => item.amount));
+  assert.ok(!ids.has('honey'));
+});
+
+test('a tick opens again when there is more to buy', () => {
+  const ticks = { [WEEK]: { salmon: groceriesFor(only({ d_salmon: 1 }), WEEK).salmon.amount } };
+  assert.deepEqual([1, 2].map((n) => row('salmon', only({ d_salmon: n }), ticks).ticked), [true, false]);
+  const packs = { [WEEK]: { ground_turkey: groceriesFor(only({ d_burger: 3 }), WEEK).ground_turkey.amount } }; // two packs cover 3 or 4 burgers
+  assert.deepEqual([4, 5].map((n) => row('ground_turkey', only({ d_burger: n }), packs).ticked), [true, false]);
+});
+
+test('fresh food starts unticked every week, and what lasts stays ticked until it is unticked', () => {
+  const weeks = [0, 7, 14, 21, 28].map((n) => addDays(WEEK, n));
+  const ticked = (id, ticks) => weeks.map((week) => row(id, STANDARD_WEEK, ticks, week).ticked);
+  const second = { [weeks[1]]: { rice: 100, ponzu: 0, salmon: 1 } };
+  assert.deepEqual(ticked('salmon', second), [false, true, false, false, false]);
+  assert.deepEqual(ticked('rice', second), [false, true, true, true, true]); // for any amount
+  assert.deepEqual(ticked('ponzu', second), [false, true, true, true, true]);
+  const ranOut = { ...second, [weeks[3]]: { rice: null } };
+  assert.deepEqual(ticked('rice', ranOut), [false, true, true, false, false]);
+  assert.deepEqual(ticked('ponzu', ranOut), [false, true, true, true, true]);
 });

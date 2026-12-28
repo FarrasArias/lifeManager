@@ -11,8 +11,8 @@ export const SAVED_DATA = {
   dailyHabits: {},
   painLog: [],          // [{ date, scores: { categoryId: 1-5 } }], newest first
   waterTracker: {},     // { date: glasses }
-  groceryChecklist: {}, // { itemId: true }, ran out at home
-  groceryBought: {},    // { saturday: { itemId: amount } }, ticked in that week's list
+  groceryChecklist: {}, // { itemId: true }, to buy from the permanent list
+  groceryBought: {},    // { saturday: { itemId: amount } }, ticked in that week's list, null once unticked
   mealPicks: {},        // { saturday: { mealId: times } }
   planSettings: {},     // { elbowPhase: 1 | 2 | 3 }
 

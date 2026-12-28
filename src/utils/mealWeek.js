@@ -120,19 +120,15 @@ export function groceriesFor(picks, week) {
   return need;
 }
 
-// Where one item stands · marks: { itemId: true } ran out at home, false was bought since
-// ticks: { itemId: amount } got it for that week, and for how much
-export function onList(item, need, marks, ticks) {
+// One food on the week's list. Only the meals decide whether it is needed, never an older tick.
+// ticks: { saturday: { itemId: amount } }, what was ticked in each week's list and for how much
+export function onList(item, need, ticks, week) {
   const use = need[item.id];
-  const wanted = Boolean(use && (item.weekly || (item.first && marks[item.id] === undefined)));
-  const amount = use && item.weekly ? use.amount : 0;
-  const got = ticks[item.id] ?? null;
-  return {
-    wanted,
-    amount,
-    listed: wanted || marks[item.id] === true || got !== null,
-    ticked: got !== null && (got >= amount || item.amount(got) === item.amount(amount)), // open again once there is more to buy
-  };
+  if (!use) return { needed: false, ticked: false };
+  const from = item.lasts ? Object.keys(ticks).filter((w) => w <= week && ticks[w][item.id] !== undefined).sort().pop() : week;
+  const got = ticks[from]?.[item.id] ?? null; // null once it is unticked
+  const enough = item.lasts || got >= use.amount || item.amount(got) === item.amount(use.amount); // else there is more to buy now
+  return { needed: true, ticked: got !== null && enough };
 }
 
 // ── Days ────────────────────────────────────────────────────────────────────

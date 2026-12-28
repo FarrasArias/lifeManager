@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import WeekMeals from '../components/WeekMeals';
-import { Card, CheckRow, Count, P, SectionTitle, SquareBtn } from '../components/shared';
+import { Card, CheckRow, Count, P, SectionTitle, SmallBtn, SquareBtn } from '../components/shared';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { useMealPicks } from '../hooks/useMealPicks';
 import { useToday } from '../hooks/useToday';
-import { ALL_GROCERIES, GROCERIES, HOUSEHOLD, SUPPLEMENTS } from '../constants/groceries';
+import { GROCERIES, PERMANENT } from '../constants/groceries';
 import { addDays, PLAN_START } from '../constants/plan';
 import { MONO } from '../constants/sections';
 import { C } from '../constants/colors';
@@ -12,44 +12,49 @@ import { dayMonth } from '../utils/dates';
 import { groceriesFor, onList, portionsFor, shopWeek } from '../utils/mealWeek';
 
 const COLOR = '#d97706';
-const FOOD = GROCERIES.flatMap((section) => section.items);
+const BOX = {
+  width: 22, height: 22, flexShrink: 0, boxSizing: 'border-box', borderRadius: 3,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13,
+};
+const LINE = { display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderBottom: `1px solid ${C.divider}`, fontSize: 14 };
 
-// Something at home. Tapping it puts it on the list, or takes it off again.
-function HomeRow({ name, detail, out, onToggle }) {
+// A food that no meal needs this week: grey, and nothing to tick
+function GreyRow({ name }) {
+  return (
+    <div style={{ ...LINE, color: C.textMuted, opacity: 0.6 }}>
+      <span style={{ ...BOX, background: C.divider }} />
+      <span style={{ flex: 1, minWidth: 0 }}>{name}</span>
+      <span style={{ fontSize: 11, fontFamily: MONO, whiteSpace: 'nowrap' }}>not this week</span>
+    </div>
+  );
+}
+
+function PermanentRow({ item, toBuy, onToggle }) {
   return (
     <button
-      type="button" role="checkbox" aria-checked={out} onClick={onToggle}
-      style={{
-        display: 'flex', gap: 10, alignItems: 'center', width: '100%', textAlign: 'left', padding: '8px 0',
-        background: 'none', border: 'none', borderBottom: `1px solid ${C.divider}`, font: 'inherit', fontSize: 14, color: C.textPrimary, cursor: 'pointer',
-      }}
+      type="button" role="checkbox" aria-checked={toBuy} onClick={onToggle}
+      style={{ ...LINE, width: '100%', textAlign: 'left', background: 'none', borderWidth: '0 0 1px', font: 'inherit', fontSize: 14, color: C.textPrimary, cursor: 'pointer' }}
     >
-      <span style={{
-        width: 22, height: 22, flexShrink: 0, boxSizing: 'border-box', borderRadius: 3, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        border: `1.5px solid ${out ? COLOR : C.inputBorder}`, background: out ? '#d9770618' : 'transparent', color: out ? COLOR : C.textMuted, fontSize: 13,
-      }}>{out ? '✓' : '+'}</span>
-      <span style={{ flex: 1, minWidth: 0 }}>{name}</span>
-      <span style={{ fontSize: 11, fontFamily: MONO, color: out ? COLOR : C.textMuted, textAlign: 'right', maxWidth: '45%' }}>{out ? 'on the list' : detail}</span>
+      <span style={{ ...BOX, border: `1.5px solid ${toBuy ? COLOR : C.inputBorder}`, background: toBuy ? '#d9770618' : 'transparent', color: COLOR }}>{toBuy && '✓'}</span>
+      <span style={{ flex: 1, minWidth: 0 }}>{item.name}</span>
+      {toBuy && <span style={{ fontSize: 11, fontFamily: MONO, whiteSpace: 'nowrap', color: COLOR }}>{['to buy', item.usual].filter(Boolean).join(': ')}</span>}
     </button>
   );
 }
 
-function HomeGroup({ title, items, isOut, renderItem, openAtFirst = false }) {
+function PermanentGroup({ group, isToBuy, openAtFirst, children }) {
   const [open, setOpen] = useState(openAtFirst);
-  const out = items.filter(isOut).length;
+  const n = group.items.filter(isToBuy).length;
   return (
     <>
       <button
         type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-        style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', width: '100%', padding: '12px 0', background: 'none', border: 'none',
-          borderBottom: `1px solid ${C.divider}`, font: 'inherit', fontSize: 14, fontWeight: 600, color: C.textSecondary, cursor: 'pointer',
-        }}
+        style={{ ...LINE, justifyContent: 'space-between', width: '100%', padding: '12px 0', background: 'none', borderWidth: '0 0 1px', font: 'inherit', fontSize: 14, fontWeight: 600, color: C.textSecondary, cursor: 'pointer' }}
       >
-        <span>{title} <span style={{ color: C.textMuted, fontWeight: 400 }}>{open ? '▾' : '▸'}</span></span>
-        <span style={{ fontSize: 11, fontFamily: MONO, fontWeight: 400, color: out ? COLOR : C.textMuted }}>{out ? `${out} on the list` : items.length}</span>
+        <span>{group.name} <span style={{ color: C.textMuted, fontWeight: 400 }}>{open ? '▾' : '▸'}</span></span>
+        <span style={{ fontSize: 11, fontFamily: MONO, fontWeight: 400, color: n ? COLOR : C.textMuted }}>{n ? `${n} to buy` : group.items.length}</span>
       </button>
-      {open && items.map(renderItem)}
+      {open && group.items.map(children)}
     </>
   );
 }
@@ -59,42 +64,25 @@ export default function GrocerySection() {
   const [offset, setOffset] = useState(0);
   const week = addDays(shopWeek(today), offset * 7);
   const [picks, change, reset] = useMealPicks(week);
+  const [ticks, setTicks] = useCloudSync('groceryBought');
   const [marks, setMarks] = useCloudSync('groceryChecklist');
-  const [allTicks, setTicks] = useCloudSync('groceryBought');
 
+  // The week's list: the meals decide what is on it
   const need = groceriesFor(picks, week);
   const lean = portionsFor(week).size === 'small';
-  const state = (item) => onList(item, need, marks, allTicks[week] ?? {});
-  const mark = (item, out) => setMarks((prev) => ({ ...prev, [item.id]: out }));
-  const tick = (item, amount) => setTicks((prev) => ({ ...prev, [week]: { ...prev[week], [item.id]: amount } }));
+  const sections = GROCERIES.map((section) => {
+    const rows = section.items.map((item) => ({ item, name: (lean && item.lean) || item.name, ...onList(item, need, ticks, week) }));
+    return { name: section.name, needed: rows.filter((row) => row.needed), grey: rows.filter((row) => !row.needed) };
+  });
+  const list = sections.flatMap((section) => section.needed);
+  const toggle = ({ item, ticked }) => setTicks((prev) => ({
+    ...prev, [week]: { ...prev[week], [item.id]: ticked ? null : need[item.id].amount },
+  }));
 
-  const toggle = (item) => {
-    const { ticked, wanted, amount } = state(item);
-    tick(item, ticked ? null : amount);
-    mark(item, ticked && !wanted); // bought: at home again · unticked: back on the list
-  };
-
-  const isOut = (item) => state(item).listed && !state(item).ticked;
-  const toggleAtHome = (item) => {
-    mark(item, !isOut(item));
-    if (state(item).ticked) tick(item, null);
-  };
-
-  const used = (item) => {
-    const { amount } = need[item.id] ?? {};
-    return amount > 0 ? item.amount(amount) : amount === 0 && 'a little';
-  };
-  const nameOf = (item) => (lean && item.lean) || item.name;
-
-  const sections = ALL_GROCERIES
-    .map((section) => ({ ...section, items: section.items.filter((item) => state(item).listed) }))
-    .filter((section) => section.items.length > 0);
-  const list = sections.flatMap((section) => section.items);
-
-  const home = {
-    isOut,
-    renderItem: (item) => <HomeRow key={item.id} name={nameOf(item)} detail={used(item)} out={isOut(item)} onToggle={() => toggleAtHome(item)} />,
-  };
+  // The permanent list: only what is marked by hand
+  const isToBuy = (item) => marks[item.id] === true;
+  const marked = PERMANENT.flatMap((group) => group.items).filter(isToBuy);
+  const mark = (items, on) => setMarks((prev) => ({ ...prev, ...Object.fromEntries(items.map((item) => [item.id, on])) }));
 
   return (
     <>
@@ -109,38 +97,44 @@ export default function GrocerySection() {
         </div>
       </WeekMeals>
 
-      <Card title="To buy" color={COLOR} action={<Count done={list.filter((item) => state(item).ticked).length} total={list.length} />}>
-        <P style={{ fontSize: 13.5, margin: 0 }}>Follows the meals above. Tick what is in the cart, or what you already have.</P>
+      <Card title="To buy for these meals" color={COLOR} action={<Count done={list.filter((row) => row.ticked).length} total={list.length} />}>
+        <P style={{ fontSize: 13.5, margin: 0 }}>
+          Tick what is in the cart or already at home. What these meals don&apos;t need is grey. Things that last, like rice and sauces, stay ticked the next week: untick them when they run out.
+        </P>
         {sections.map((section) => (
           <div key={section.name}>
             <SectionTitle color={COLOR}>{section.name}</SectionTitle>
-            {section.items.map((item) => {
-              const { ticked, wanted } = state(item);
-              return (
-                <CheckRow
-                  key={item.id} checked={ticked} onToggle={() => toggle(item)} name={nameOf(item)}
-                  right={<span style={{ whiteSpace: 'nowrap' }}>{(item.weekly && used(item)) || item.usual}</span>} rightColor={COLOR}
-                  detail={wanted ? need[item.id].meals.join(', ') : marks[item.id] && 'Ran out at home'}
-                />
-              );
-            })}
+            {section.needed.map((row) => (
+              <CheckRow
+                key={row.item.id} checked={row.ticked} onToggle={() => toggle(row)} name={row.name} detail={need[row.item.id].meals.join(', ')}
+                right={<span style={{ whiteSpace: 'nowrap' }}>{row.item.amount(need[row.item.id].amount)}</span>} rightColor={COLOR}
+              />
+            ))}
+            {section.grey.map((row) => <GreyRow key={row.item.id} name={row.name} />)}
           </div>
         ))}
       </Card>
 
-      <Card title="Always at home" color="#6b7280">
-        <P style={{ fontSize: 13.5, margin: '0 0 4px' }}>What lasts for weeks, and everything this week&apos;s meals don&apos;t use. Tap what has run out and it goes on the list above.</P>
-        <HomeGroup {...home} title="Used this week" items={FOOD.filter((item) => !item.weekly && need[item.id])} openAtFirst />
-        <HomeGroup {...home} title="Not in this week's meals" items={FOOD.filter((item) => !need[item.id])} />
-        <HomeGroup {...home} title={SUPPLEMENTS.name} items={SUPPLEMENTS.items} />
-        <HomeGroup {...home} title={HOUSEHOLD.name} items={HOUSEHOLD.items} />
+      <Card title="Permanent list" color="#6b7280">
+        <P style={{ fontSize: 13.5, margin: '0 0 4px' }}>Always here, whatever you cook. Tap what you need to buy, and tap it again once you have it.</P>
+        {marked.length > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 0', fontSize: 13.5, color: COLOR }}>
+            <span><strong>To buy:</strong> {marked.map((item) => item.name).join(', ')}</span>
+            <SmallBtn onClick={() => mark(marked, false)}>all bought</SmallBtn>
+          </div>
+        )}
+        {PERMANENT.map((group, i) => (
+          <PermanentGroup key={group.name} group={group} isToBuy={isToBuy} openAtFirst={i === 0}>
+            {(item) => <PermanentRow key={item.id} item={item} toBuy={isToBuy(item)} onToggle={() => mark([item], !isToBuy(item))} />}
+          </PermanentGroup>
+        ))}
       </Card>
 
       <Card title="🛒 Shopping strategy" color="#6b7280">
         <div style={{ fontSize: 13, color: C.textSecondary, lineHeight: 1.7 }}>
           <div style={{ marginBottom: 8 }}><strong style={{ color: C.textPrimary }}>Saturday after the gym:</strong> the whole list, so Sunday is only for cooking</div>
           <div style={{ marginBottom: 8 }}><strong style={{ color: C.textPrimary }}>Wednesday, if you need it:</strong> bananas, greens, milk. Untick them and they are back on the list</div>
-          <div><strong style={{ color: C.textPrimary }}>Monthly:</strong> rice, oats, whey, nuts, frozen food, sauces, supplements</div>
+          <div><strong style={{ color: C.textPrimary }}>Once a month:</strong> look at rice, oats, whey, nuts, sauces and supplements, and untick or mark what is running out</div>
         </div>
       </Card>
     </>
