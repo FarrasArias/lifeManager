@@ -9,7 +9,6 @@ const SCHEDULE = [
   {
     time: '☀️ Breakfast',
     items: [
-      { id: 'creat',  name: 'Creatine',              dose: '5 g',        why: 'Keep. The best supported one you take, for strength and muscle' },
       { id: 'vitd',   name: 'Vitamin D3',            dose: '2,500 IU',   why: 'Keep for the winter. For bone, and below the 4,000 IU daily limit' },
       { id: 'k2',     name: 'Vitamin K2 MK-7 (Naka)', dose: '100 mcg',   why: 'Goes with the D3. Little direct proof, no known problem at this dose' },
       { id: 'omega3', name: 'Omega-3 (NutraSea HP)', dose: '2 softgels or fewer', why: 'The dose that does not wake up the reflux. General health: no study shows it changes Modic' },
@@ -23,9 +22,10 @@ const SCHEDULE = [
     ],
   },
   {
-    time: '🏋️ After training',
+    time: '🥤 In your shake, after training',
     items: [
-      { id: 'whey',   name: 'Whey protein',          dose: '25–30 g',    why: 'Food by another name. It makes 145–165 g of protein a day easier' },
+      { id: 'whey',   name: 'Whey protein isolate',  dose: '1 scoop',    why: 'Food by another name. It makes 145 g of protein a day easier' },
+      { id: 'creat',  name: 'Creatine',              dose: '5 g',        why: 'Keep. The best supported one you take, for strength and muscle. Any time of the day works' },
     ],
   },
   {

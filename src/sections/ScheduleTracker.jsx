@@ -2,11 +2,13 @@ import { useState } from 'react';
 import SundayPrep from '../components/SundayPrep';
 import { Card, CheckBox, Count, P, SmallBtn } from '../components/shared';
 import { useDayChecks } from '../hooks/useDayChecks';
+import { useMealPicks } from '../hooks/useMealPicks';
 import { useToday } from '../hooks/useToday';
 import { buildDay } from '../constants/daySchedule';
 import { addDays, foodOn, lightsOutOn, phaseOn, planWeek, TERM_END, WEEK, weekday } from '../constants/plan';
 import { MONO } from '../constants/sections';
 import { C } from '../constants/colors';
+import { foodWeek } from '../utils/mealWeek';
 
 const COLOR = '#2563eb';
 
@@ -38,7 +40,8 @@ export default function ScheduleTracker() {
   const [offset, setOffset] = useState(0);
   const date = addDays(today, offset);
   const [checks, toggle, clear] = useDayChecks('scheduleChecks', today);
-  const items = buildDay(date);
+  const [picks] = useMealPicks(foodWeek(date));
+  const items = buildDay(date, picks);
   const tickable = items.filter((item) => !item.passive);
   const isToday = offset === 0;
   const phase = phaseOn(date);

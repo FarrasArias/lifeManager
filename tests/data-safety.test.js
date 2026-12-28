@@ -8,8 +8,10 @@ import { SAVED_DATA } from '../src/constants/savedKeys.js';
 import { buildDay } from '../src/constants/daySchedule.js';
 import { EVENING_SESSIONS, EVENING_SET, MORNING_SET } from '../src/constants/dailySets.js';
 import { elbowBlock, GYM_DAYS, OLDER, WARMUP } from '../src/constants/exercises.js';
-import { SUNDAY_PREP } from '../src/constants/food.js';
-import { addDays } from '../src/constants/plan.js';
+import { ALL_GROCERIES } from '../src/constants/groceries.js';
+import { MENU, STANDARD_WEEK } from '../src/constants/menu.js';
+import { addDays, PLAN_START } from '../src/constants/plan.js';
+import { sundayPrep } from '../src/utils/mealWeek.js';
 
 // ── Ids: weights, notes and ticks are stored under these. Add new ones, never rename or remove ──
 
@@ -44,22 +46,36 @@ test('checklists, habits, supplements and groceries keep their ids', () => {
     wake breakfast class1 class2 class3 snack1 snack2 lunch dinner gym cardio wind meditate sleep
     prep_rice prep_chicken prep_eggs prep_veggies prep_assemble
     am_set psyllium walk meal2 fruit prep prep_beef prep_clean
-  `, idsOf([...year, ...SUNDAY_PREP])), []);
+  `, idsOf([...year, ...sundayPrep(STANDARD_WEEK, PLAN_START)])), []);
   assert.deepEqual(missingFrom('sciatica lowback elbow throat anxiety sleep physio walk psyllium water noscreen', 'sections/PainTracker.jsx'), []);
   assert.deepEqual(missingFrom('ala b12 creat curc k2 mag omega3 preg psyllium vitd whey', 'sections/SupplementTracker.jsx'), []);
-  assert.deepEqual(missingFrom(`
+  assert.deepEqual(missing(`
     almonds apples avocados bananas bread burger_buns cheese eggs fz_berries fz_straw fz_veggies grapefruit
     ground_meat honey kimchi lemon mackerel milk mixed_nuts oats olive_oil protein_bars rice rotisserie salmon salt
     sesame sesame_oil soy_sauce walnuts whey yogurt
     house_deterg house_kpaper house_laundry house_serum house_shampoo house_soap house_sponge house_tooth house_tp house_trash
     sup_ala sup_b12 sup_creat sup_curc sup_k2 sup_mag sup_omega3 sup_preg sup_vitd sup_whey
-  `, 'sections/GrocerySection.jsx'), []);
+    bok_choy broccoli chicken_thighs edamame ginger_garlic miso nori rice_vinegar shrimp sup_psyllium tofu tuna udon
+    basil bean_sprouts beef_strips broth cabbage carrots cucumber curry_cubes five_spice fz_beans fz_peas fz_spinach gochujang
+    ground_turkey gyoza lemongrass onions peanut_butter ponzu pork_tenderloin rice_noodles soba
+  `, idsOf(ALL_GROCERIES.flatMap((section) => section.items))), []);
+});
+
+test('the meals keep the ids they are picked under', () => {
+  assert.deepEqual(missing(`
+    b_oats b_eggs_toast b_rice_bowl b_shake
+    l_chicken l_bulgogi l_curry l_basil_turkey l_char_siu l_meatballs l_soba
+    d_burger d_salmon d_fried_rice d_udon d_mackerel d_beef_broccoli d_bibimbap d_gyoza d_pho d_tuna_bowl d_prep_chicken
+    s_apple s_yogurt s_edamame s_eggs
+  `, idsOf(MENU.flatMap((group) => group.options))), []);
 });
 
 test('no list uses the same id twice', () => {
   const lists = {
     ...Object.fromEntries(GYM_DAYS.map((day) => [day.id, [...day.exercises, ...(day.elbow ? elbowBlock(1) : [])]])),
     physio: [...MORNING_SET.items, ...EVENING_SET.items],
+    groceries: ALL_GROCERIES.flatMap((section) => section.items),
+    meals: MENU.flatMap((group) => group.options),
     ...EVENING_SESSIONS,
   };
   for (const [name, items] of Object.entries(lists)) assert.equal(new Set(idsOf(items)).size, items.length, name);
@@ -68,7 +84,7 @@ test('no list uses the same id twice', () => {
 test('every name the app saves under is part of the backup', () => {
   assert.deepEqual(missing(`
     gymProgress gymDayChecks physioNotes physioChecklist physioProgram scheduleChecks supplementChecks dailyHabits
-    painLog waterTracker groceryChecklist planSettings intervalPartitions scheduleEvents groceryPlan groceryShowList groceryChecked
+    painLog waterTracker groceryChecklist groceryBought mealPicks planSettings intervalPartitions scheduleEvents groceryPlan groceryShowList groceryChecked
   `, Object.keys(SAVED_DATA)), []);
   const files = readdirSync(new URL('../src', import.meta.url), { recursive: true }).filter((name) => /\.jsx?$/.test(name));
   const used = files.flatMap((name) => [...source(name.replaceAll('\\', '/')).matchAll(/use(?:CloudSync|DayChecks)\('(\w+)'/g)].map((m) => m[1]));

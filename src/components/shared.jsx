@@ -123,6 +123,19 @@ export function SmallBtn({ onClick, children, title }) {
   );
 }
 
+// One sign on a square that is easy to hit: − + ◀ ▶
+export function SquareBtn({ label, onClick, disabled, children }) {
+  return (
+    <button
+      type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}
+      style={{
+        width: 36, height: 36, flexShrink: 0, padding: 0, borderRadius: 4, border: `1px solid ${C.cardBorder}`, background: C.cardBg,
+        color: C.textSecondary, fontSize: 18, lineHeight: 1, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.35 : 1,
+      }}
+    >{children}</button>
+  );
+}
+
 // "3/8", green when everything is done
 export function Count({ done, total }) {
   return (

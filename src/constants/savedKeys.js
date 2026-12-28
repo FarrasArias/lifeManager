@@ -11,7 +11,9 @@ export const SAVED_DATA = {
   dailyHabits: {},
   painLog: [],          // [{ date, scores: { categoryId: 1-5 } }], newest first
   waterTracker: {},     // { date: glasses }
-  groceryChecklist: {}, // { itemId: true }
+  groceryChecklist: {}, // { itemId: true }, ran out at home
+  groceryBought: {},    // { saturday: { itemId: amount } }, ticked in that week's list
+  mealPicks: {},        // { saturday: { mealId: times } }
   planSettings: {},     // { elbowPhase: 1 | 2 | 3 }
 
   // From sections that are no longer in the menu, or changed

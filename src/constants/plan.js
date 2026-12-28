@@ -52,12 +52,12 @@ export const PHASE_TABLE = [
 ];
 
 const FOOD = [
-  { from: '2026-01-01', kcal: 2550, protein: '145 g or more' },
-  { from: PLAN_START,   kcal: 2750, protein: '145–165 g' },
-  { from: CUT_START,    kcal: 2100, protein: '150–165 g' },
-  { from: '2027-05-10', kcal: 2600, protein: '145–165 g' },
-  { from: '2027-05-17', kcal: 2100, protein: '150–165 g' },
-  { from: HOLD_START,   kcal: 2550, protein: '145–165 g' },
+  { from: '2026-01-01', kcal: 2550, protein: '145+ g' },
+  { from: PLAN_START,   kcal: 2750, protein: '145+ g' },
+  { from: CUT_START,    kcal: 2100, protein: '150+ g' },
+  { from: '2027-05-10', kcal: 2600, protein: '145+ g' },
+  { from: '2027-05-17', kcal: 2100, protein: '150+ g' },
+  { from: HOLD_START,   kcal: 2550, protein: '145+ g' },
 ];
 
 const LIGHTS_OUT = [
